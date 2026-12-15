@@ -1,0 +1,41 @@
+name: Capture screenshots
+
+# Regenerates docs/screenshots by actually running the game in Electron
+# (headless Xvfb) and commits the PNGs back. This is how binary screenshots
+# reach the repo, since the upload connector only supports UTF-8 files.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'renderer/**'
+      - 'scripts/capture-screenshots.js'
+      - '.github/workflows/screenshots.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install dependencies
+        run: npm ci || npm install
+      - name: Capture screenshots
+        run: xvfb-run -a -s "-screen 0 1400x900x24" npx electron scripts/capture-screenshots.js --no-sandbox
+      - name: Commit screenshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/screenshots
+          if git diff --cached --quiet; then
+            echo "Screenshots unchanged"
+          else
+            git commit -m "docs: update gameplay screenshots [skip ci]"
+            git push
+          fi
