@@ -4,7 +4,8 @@
     "appId": "tw.tenjin.neon-ghost-protocol",
     "asar": true,
     "directories": {
-      "output": "dist"
+      "output": "dist",
+      "buildResources": "build-resources"
     },
     "files": [
       "main.js",
