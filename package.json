@@ -47,7 +47,7 @@
     "electron": "^33.2.1",
     "electron-builder": "^25.1.8"
   },
-  "license": "MIT",
+  "license": "GPL-3.0-only",
   "main": "main.js",
   "name": "neon-ghost-protocol",
   "scripts": {
