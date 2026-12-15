@@ -1,0 +1,59 @@
+{
+  "author": "Tenjin",
+  "build": {
+    "appId": "tw.tenjin.neon-ghost-protocol",
+    "asar": true,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/index.html",
+      "package.json"
+    ],
+    "linux": {
+      "category": "Game",
+      "target": [
+        "AppImage"
+      ]
+    },
+    "nsis": {
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "deleteAppDataOnUninstall": false,
+      "oneClick": false,
+      "perMachine": false,
+      "shortcutName": "Neon Ghost Protocol"
+    },
+    "productName": "Neon Ghost Protocol",
+    "win": {
+      "artifactName": "Neon-Ghost-Protocol-Setup-${version}.${ext}",
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "arch": [
+            "x64"
+          ],
+          "target": "nsis"
+        }
+      ],
+      "signAndEditExecutable": false
+    }
+  },
+  "description": "霓虹幽靈協議 Neon Ghost Protocol - Windows desktop edition",
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "license": "MIT",
+  "main": "main.js",
+  "name": "neon-ghost-protocol",
+  "scripts": {
+    "dist:linux": "electron-builder --linux AppImage --x64",
+    "dist:win": "electron-builder --win nsis --x64",
+    "start": "electron ."
+  },
+  "version": "1.0.0"
+}
