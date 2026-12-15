@@ -1,0 +1,44 @@
+name: Build Windows installer
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install dependencies
+        run: npm ci || npm install
+      - name: Generate icon
+        run: pip install pillow && python scripts/make-icon.py
+      - name: Build NSIS installer
+        run: npm run dist:win
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Neon-Ghost-Protocol-Windows-Setup
+          path: dist/*.exe
+          if-no-files-found: error
+      - name: Publish GitHub Release
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: 霓虹幽靈協議 Windows 版 v1.0.0
+          body: |
+            《霓虹幽靈協議》Windows 安裝版。下載下方 .exe 執行安裝，可自選安裝位置。
+            系統需求：Windows 10 22H2 以上、Intel 第九代 / AMD Ryzen 2000 系列以上；無獨立顯卡以效能/自動畫質檔穩定 60 FPS 為設計目標，120 FPS 需獨顯或較新硬體與 120Hz 螢幕。
+            存檔自動保存於 %APPDATA%\Neon Ghost Protocol\，啟動自動還原。
+            安裝檔未簽章，Windows SmartScreen 可能警告，請點「仍要執行」。
+          files: dist/*.exe
