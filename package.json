@@ -4,8 +4,8 @@
     "appId": "tw.tenjin.neon-ghost-protocol",
     "asar": true,
     "directories": {
-      "output": "dist",
-      "buildResources": "build-resources"
+      "buildResources": "build-resources",
+      "output": "dist"
     },
     "files": [
       "main.js",
@@ -32,6 +32,7 @@
     "win": {
       "artifactName": "Neon-Ghost-Protocol-Setup-${version}.${ext}",
       "icon": "build/icon.ico",
+      "signAndEditExecutable": false,
       "target": [
         {
           "arch": [
@@ -39,8 +40,7 @@
           ],
           "target": "nsis"
         }
-      ],
-      "signAndEditExecutable": false
+      ]
     }
   },
   "description": "霓虹幽靈協議 Neon Ghost Protocol - Windows desktop edition",
@@ -52,8 +52,8 @@
   "main": "main.js",
   "name": "neon-ghost-protocol",
   "scripts": {
-    "dist:linux": "electron-builder --linux AppImage --x64",
-    "dist:win": "electron-builder --win nsis --x64",
+    "dist:linux": "electron-builder --linux AppImage --x64 --publish never",
+    "dist:win": "electron-builder --win nsis --x64 --publish never",
     "start": "electron ."
   },
   "version": "1.0.0"
