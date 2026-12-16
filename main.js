@@ -8,6 +8,9 @@ const path = require('path');
 
 const SAVE_FILE_NAME = 'neon-ghost-save.txt';
 const SETTINGS_FILE_NAME = 'desktop-settings.json';
+const FONT_FILE_NAME = 'custom-font.json';
+const FONT_EXTS = ['ttf', 'otf', 'woff', 'woff2'];
+const FONT_MAX_BYTES = 20 * 1024 * 1024;
 
 // Safe mode for very old integrated GPUs (UHD 630 / Vega):
 // launch with --disable-gpu or --safe-mode for software rendering.
@@ -59,6 +62,41 @@ ipcMain.handle('desktop-settings:store', (_event, settings) => {
     fs.renameSync(`${file}.tmp`, file);
     return true;
   } catch (_) { return false; }
+});
+
+// Imported custom font persistence (user-supplied font file, base64 JSON
+// in userData; licence is the user's responsibility).
+function fontFilePath() {
+  return path.join(app.getPath('userData'), FONT_FILE_NAME);
+}
+ipcMain.handle('custom-font:save', (_event, payload) => {
+  try {
+    const { name, base64, ext } = payload || {};
+    const cleanExt = String(ext || '').toLowerCase().replace(/^\./, '');
+    if (!FONT_EXTS.includes(cleanExt)) return false;
+    if (typeof base64 !== 'string' || base64.length > Math.ceil(FONT_MAX_BYTES * 4 / 3) + 1024) return false;
+    if (!/^[A-Za-z0-9+/=\s]+$/.test(base64)) return false;
+    const file = fontFilePath();
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(`${file}.tmp`, JSON.stringify({
+      name: String(name || 'Custom Font').slice(0, 120), ext: cleanExt, base64
+    }), 'utf8');
+    fs.renameSync(`${file}.tmp`, file);
+    return true;
+  } catch (_) { return false; }
+});
+ipcMain.handle('custom-font:load', () => {
+  try {
+    const file = fontFilePath();
+    if (!fs.existsSync(file)) return null;
+    const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+    if (!data || !FONT_EXTS.includes(data.ext) || typeof data.base64 !== 'string') return null;
+    return { name: String(data.name || 'Custom Font'), ext: data.ext, base64: data.base64 };
+  } catch (_) { return null; }
+});
+ipcMain.handle('custom-font:remove', () => {
+  try { fs.rmSync(fontFilePath(), { force: true }); return true; }
+  catch (_) { return false; }
 });
 
 function createWindow() {

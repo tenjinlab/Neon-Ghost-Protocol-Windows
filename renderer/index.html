@@ -12,7 +12,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;height:100%;overflow:hidden;background:#05070a;color:#e8f6ff;font-family:"Noto Sans TC","Rajdhani",system-ui,sans-serif}
+  :root{--game-font:"Noto Sans TC","Rajdhani",system-ui,sans-serif}
+  html,body{margin:0;height:100%;overflow:hidden;background:#05070a;color:#e8f6ff;font-family:var(--game-font)}
+  /* 非預設字型（明朝／圓體／等寬／匯入）套用到全部 UI 文字，存檔碼欄保留等寬易讀 */
+  html.font-custom *:not(.save-ta){font-family:var(--game-font)!important}
+  .font-btns{display:flex;flex-wrap:wrap;gap:8px;flex-basis:100%}
+  .font-btns .lang-btn{padding:8px 13px;font-size:13.5px}
+  #fontStatus{flex-basis:100%;font-size:12.5px;color:#8fd8e8;font-weight:700;line-height:1.55}
+  #fontStatus.err{color:#ff8a9a}
   body{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
   button{font-family:inherit;cursor:pointer;min-height:44px}
   #wrap{position:fixed;inset:0;overflow:hidden;background:#05070a}
@@ -54,12 +61,15 @@
   .bar.hp>i{background:linear-gradient(90deg,#ff2a3c,#fcee0a 55%,#57ff8a)}
   .bar.xp{height:8px;margin-bottom:2px}
   .bar.xp>i{background:linear-gradient(90deg,#0077ff,#00f0ff)}
-  #wavePanel{margin-left:auto;text-align:center;min-width:128px}
-  #wavePanel .w{font-family:"Orbitron",sans-serif;font-weight:900;font-size:24px;line-height:1;color:#fcee0a;text-shadow:0 0 14px rgba(252,238,10,.55)}
-  #wavePanel .s{font-size:12px;color:#9fdcec;letter-spacing:.18em;font-weight:700;margin-top:3px}
-  #scorePanel{text-align:right;min-width:118px}
-  #scorePanel .sc{font-family:"Orbitron",sans-serif;font-weight:700;font-size:20px;color:#fff;line-height:1}
-  #scorePanel .cb{font-size:12px;color:#ff5d7a;font-weight:900;letter-spacing:.1em;margin-top:3px;min-height:15px}
+  /* WAVE 面板不要框框、不要框底：只留文字＋陰影，少擋視野 */
+  #wavePanel{margin-left:auto;text-align:center;min-width:128px;background:none;border:0;clip-path:none;backdrop-filter:none;padding:2px 12px 0}
+  #wavePanel .w{font-family:"Orbitron",sans-serif;font-weight:900;font-size:24px;line-height:1;color:#fcee0a;text-shadow:0 0 14px rgba(252,238,10,.55),0 2px 6px rgba(0,0,0,.9)}
+  #wavePanel .s{font-size:12px;color:#9fdcec;letter-spacing:.18em;font-weight:700;margin-top:3px;text-shadow:0 1px 4px rgba(0,0,0,.95),0 0 8px rgba(0,0,0,.8)}
+  #wavePanel #coinLine{text-shadow:0 1px 4px rgba(0,0,0,.95),0 0 8px rgba(0,0,0,.8)}
+  /* 分數／COMBO 面板同 WAVE：不要框框、不要框底，只留文字＋陰影 */
+  #scorePanel{text-align:right;min-width:118px;background:none;border:0;clip-path:none;backdrop-filter:none;padding:2px 12px 0}
+  #scorePanel .sc{font-family:"Orbitron",sans-serif;font-weight:700;font-size:20px;color:#fff;line-height:1;text-shadow:0 2px 6px rgba(0,0,0,.9),0 0 10px rgba(0,0,0,.7)}
+  #scorePanel .cb{font-size:12px;color:#ff5d7a;font-weight:900;letter-spacing:.1em;margin-top:3px;min-height:15px;text-shadow:0 1px 4px rgba(0,0,0,.95),0 0 8px rgba(0,0,0,.8)}
   #radarBox{padding:6px}
   #radar{display:block;width:104px;height:72px}
   .hud-btns{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));right:12px;display:none;gap:8px;z-index:11}
@@ -337,6 +347,37 @@
   html.gw-short .set-row{padding:8px 12px;margin-top:8px;gap:8px}
   html.gw-short .lang-btn{min-height:36px;padding:6px 14px;font-size:13px}
   html.gw-short .meta-sub{font-size:12px;margin-top:5px}
+  /* 升級頁面（STEP 1/2 主武器、STEP 2/2 輔助技能）橫向矮螢幕：整頁壓縮適配，
+     不用滑動就能看完整三張卡的技能說明；仍超高時由 fitLevelUp() 等比縮小 */
+  #levelup .brief{margin-top:10px}
+  html.gw-short #levelup{padding:8px calc(8px + env(safe-area-inset-right,0px)) 8px calc(8px + env(safe-area-inset-left,0px));overflow:hidden}
+  html.gw-short #levelup .card{width:min(960px,100%);max-height:none;overflow:visible;padding:10px 16px;animation:none}
+  html.gw-short #levelup .kicker{font-size:10px;letter-spacing:.32em}
+  html.gw-short #levelup h2{font-size:22px;line-height:1.15;margin-top:2px}
+  html.gw-short #levelup .stepbar{margin-top:6px}
+  html.gw-short #levelup .brief{font-size:12px;line-height:1.45;margin-top:5px}
+  html.gw-short #levelup #loadoutLine{font-size:11.5px;line-height:1.5;margin-top:4px}
+  html.gw-short #levelup .up-grid{grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+  html.gw-short #levelup .up{padding:8px 10px;min-height:0}
+  html.gw-short #levelup .up .tag{font-size:10px;padding:1px 7px;margin-bottom:5px}
+  html.gw-short #levelup .up .ic{font-size:20px;line-height:1.1}
+  html.gw-short #levelup .up .t{font-size:15px;line-height:1.25;margin-top:3px}
+  html.gw-short #levelup .up .d{font-size:12px;line-height:1.5;margin-top:2px}
+  html.gw-short #levelup .up .stat{font-size:11px;line-height:1.45;margin-top:4px}
+  html.gw-short #levelup .up .lv{font-size:10.5px;margin-top:5px}
+  /* 橫向矮螢幕：左上 HUD 面板（完整度／神經同步／主武器）整體縮小，少擋戰場視野 */
+  html.gw-short #hud{padding:calc(6px + env(safe-area-inset-top,0px)) 8px 0}
+  html.gw-short .hud-row{gap:8px}
+  html.gw-short #vitals{flex:0 1 256px;min-width:176px;padding:6px 9px}
+  html.gw-short #vitals .vlabel{font-size:10.5px;letter-spacing:.05em}
+  html.gw-short #vitals .vlabel b{font-size:10.5px;flex:none}
+  html.gw-short #vitals .vlabel>span:first-child{overflow:hidden;text-overflow:ellipsis}
+  html.gw-short #vitals .bar{height:9px;margin:2px 0 5px}
+  html.gw-short #vitals .bar.shield{height:6px;margin-bottom:4px}
+  html.gw-short #vitals .bar.xp{height:6px;margin-bottom:1px}
+  html.gw-short #weaponLine{font-size:10.5px;margin-top:1px}
+  html.gw-short #weaponName{overflow:hidden;text-overflow:ellipsis;min-width:0}
+  html.gw-short #weaponMods{flex:none}
 </style>
 </head>
 <body>
@@ -433,7 +474,7 @@
       <div class="kicker">NEURAL SYNC UPGRADED</div>
       <h2 id="upTitle"></h2>
       <div class="stepbar"><span class="sl" id="upStepLabel"></span><span class="dot on" id="upDot1"></span><span class="dot" id="upDot2"></span></div>
-      <p class="brief" id="upBrief" style="margin-top:10px"></p>
+      <p class="brief" id="upBrief"></p>
       <div id="loadoutLine"></div>
       <div class="up-grid" id="upGrid"></div>
     </div>
@@ -543,6 +584,22 @@
         <button class="lang-btn" data-lang="zh">繁體中文</button>
         <button class="lang-btn" data-lang="en">English</button>
         <button class="lang-btn" data-lang="es">Español</button>
+        <button class="lang-btn" data-lang="ja">日本語</button>
+      </div>
+      <div class="set-row">
+        <div class="sl2" data-i18n="setFont">字型</div>
+        <div class="sd2" data-i18n="setFontD"></div>
+        <div class="font-btns" id="fontBtns"></div>
+      </div>
+      <div class="set-row">
+        <div class="sl2" data-i18n="setFontImport">匯入字型</div>
+        <div class="sd2" id="fontImportDesc"></div>
+        <div class="font-btns">
+          <button class="lang-btn" id="fontImportBtn" data-i18n="fontImportBtn">選擇字型檔…</button>
+          <button class="lang-btn warn" id="fontRemoveBtn" data-i18n="fontRemove" style="display:none">移除匯入字型</button>
+        </div>
+        <div id="fontStatus"></div>
+        <input type="file" id="fontFile" accept=".ttf,.otf,.woff,.woff2" style="display:none" aria-hidden="true" tabindex="-1">
       </div>
       <div class="set-row">
         <div class="sl2" data-i18n="setSound">音效與音樂</div>
@@ -639,6 +696,7 @@ function resize(){
   de.style.setProperty('--vh',window.innerHeight+'px');
   de.classList.toggle('gw-narrow',W<=640);
   de.classList.toggle('gw-short',H<=520);
+  if(typeof fitLevelUp==='function')fitLevelUp();
   cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);
 }
 function touchLocal(t){
@@ -662,207 +720,251 @@ function turnToward(cur,target,maxStep){
 
 /* ---------- i18n: 繁體中文 / English / Español ---------- */
 var lang='zh',dmgNumbers=true;
+/* ---------- 字型選擇／匯入 ----------
+   預設沿用現行字型；明朝／圓體／等寬以系統字型堆疊實現，不內嵌字型檔。
+   匯入字型以 FontFace 載入（family 名 NeonCustomFont）；Windows/Android 殼
+   若注入 window.NeonFontStore（save(name,base64,ext)/load()/remove()，
+   可為 Promise）則持久化到本機，Space 版無此介面時僅當次工作階段有效。
+   選擇存入 NGP1 存檔碼 ft 欄位；舊碼無此欄位時預設 default。 */
+var fontChoice='default',customFontName='',customFontFace=null,customFontURL='';
+var FONT_STACKS={
+ default:'"Noto Sans TC","Rajdhani",system-ui,sans-serif',
+ serif:'"Noto Serif TC","Noto Serif JP","Hiragino Mincho ProN","Yu Mincho","PMingLiU","MS PMincho",serif',
+ round:'"Hiragino Maru Gothic ProN","M PLUS Rounded 1c","Arial Rounded MT Bold","Yu Gothic UI","Noto Sans TC",system-ui,sans-serif',
+ mono:'ui-monospace,"Cascadia Mono",Consolas,"Noto Sans Mono CJK TC","Noto Sans Mono CJK JP",Menlo,monospace',
+ custom:'"NeonCustomFont","Noto Sans TC","Rajdhani",system-ui,sans-serif'};
+function fontStack(){
+  if(fontChoice==='custom'&&!customFontFace)return FONT_STACKS.default;
+  return FONT_STACKS[fontChoice]||FONT_STACKS.default;
+}
+function applyFont(){
+  document.documentElement.style.setProperty('--game-font',fontStack());
+  document.documentElement.classList.toggle('font-custom',fontChoice!=='default'&&fontStack()!==FONT_STACKS.default);
+}
+/* canvas 浮動文字跟隨字型選擇；預設時保留各處原本的字型 */
+function canvasFont(weight,size,defFam){
+  return weight+' '+size+'px '+(fontChoice==='default'?defFam:fontStack());
+}
 var STR={
- titleMain:{zh:'霓虹幽靈協議',en:'NEON GHOST',es:'PROTOCOLO FANTASMA'},
- titleSub:{zh:'NEON GHOST PROTOCOL',en:'PROTOCOL',es:'NEÓN'},
- docTitle:{zh:'小遊戲｜霓虹幽靈協議',en:'Mini Game | Neon Ghost Protocol',es:'Minijuego | Protocolo Fantasma Neón'},
+ titleMain:{zh:'霓虹幽靈協議',en:'NEON GHOST',es:'PROTOCOLO FANTASMA',ja:'ネオン・ゴースト・プロトコル'},
+ titleSub:{zh:'NEON GHOST PROTOCOL',en:'PROTOCOL',es:'NEÓN',ja:'NEON GHOST PROTOCOL'},
+ docTitle:{zh:'小遊戲｜霓虹幽靈協議',en:'Mini Game | Neon Ghost Protocol',es:'Minijuego | Protocolo Fantasma Neón',ja:'ミニゲーム｜ネオン・ゴースト・プロトコル'},
  brief:{zh:'雨夜的夜城第九區，<span class="rd">機器軍團</span>的獵殺單位已鎖定你的義體訊號。你是最後一名未被接管的街頭傭兵——用<b>十七種主武器</b>與八把皮膚專屬武器、<span class="cy">攻殼級神經駭入</span>與時間膨脹，在六張戰場的波次圍剿中活下去。完成<b>任務</b>賺取幽靈幣，到<span class="cy">黑市商店</span>兌換獨一無二的武器、模組、皮膚與特效。',
   en:'Rain over Sector-9. The <span class="rd">Machine Legion</span> has locked onto your cyberware signal, and you are the last street mercenary still free. Fight through waves across six battlefields with <b>seventeen main weapons</b> plus eight skin-exclusive signature weapons, <span class="cy">ghost-grade neural hacking</span> and time dilation. Complete <b>missions</b> to earn Ghost Coins, then trade them in the <span class="cy">black-market shop</span> for one-of-a-kind weapons, modules, skins and effects.',
-  es:'Lluvia sobre el Sector 9. La <span class="rd">Legión Mecánica</span> ha localizado la señal de tu implante y eres el último mercenario callejero libre. Sobrevive a las oleadas en seis campos de batalla con <b>diecisiete armas principales</b> y ocho armas exclusivas de aspecto, <span class="cy">hackeo neuronal</span> y dilatación temporal. Completa <b>misiones</b> para ganar Monedas Fantasma y canjéalas en la <span class="cy">tienda del mercado negro</span> por armas, módulos, aspectos y efectos únicos.'},
- facYt:{zh:'夜城街頭',en:'Night City Streets',es:'Calles de Night City'},
- facYd:{zh:'霓虹、雨幕、企業傭兵與街頭火力。黃黑即是警告。',en:'Neon, rain, corporate mercs and street firepower. Yellow-black means warning.',es:'Neón, lluvia, mercenarios corporativos y fuego callejero. Amarillo y negro: peligro.'},
- facCt:{zh:'義體網路',en:'Cyberware Network',es:'Red de implantes'},
- facCd:{zh:'駭入 EMP 癱瘓敵軍，神經加速讓時間為你慢下來。',en:'Hack EMPs paralyze the enemy; neural overdrive slows time for you.',es:'El PEM de hackeo paraliza al enemigo; la aceleración neuronal frena el tiempo para ti.'},
- facRt:{zh:'機器軍團',en:'Machine Legion',es:'Legión Mecánica'},
- facRd:{zh:'紅眼骨架、獵殺無人機與空中獵手，永不疲倦。',en:'Red-eyed endoskeletons, hunter drones and aerial predators that never tire.',es:'Endoesqueletos de ojos rojos, drones cazadores y depredadores aéreos incansables.'},
+  es:'Lluvia sobre el Sector 9. La <span class="rd">Legión Mecánica</span> ha localizado la señal de tu implante y eres el último mercenario callejero libre. Sobrevive a las oleadas en seis campos de batalla con <b>diecisiete armas principales</b> y ocho armas exclusivas de aspecto, <span class="cy">hackeo neuronal</span> y dilatación temporal. Completa <b>misiones</b> para ganar Monedas Fantasma y canjéalas en la <span class="cy">tienda del mercado negro</span> por armas, módulos, aspectos y efectos únicos.',ja:'雨のナイトシティ第九区。<span class="rd">マシン軍団</span>の殺戮ユニットがあなたのサイバーウェア信号をロックした。乗っ取られていない最後のストリート傭兵として、<b>17種のメイン武器</b>と8つのスキン専用武器、<span class="cy">攻殻級ニューラルハッキング</span>と時間膨張で、6つの戦場のウェーブ包囲を生き延びろ。<b>ミッション</b>を達成してゴーストコインを稼ぎ、<span class="cy">ブラックマーケット</span>で唯一無二の武器・モジュール・スキン・エフェクトと交換しよう。'},
+ facYt:{zh:'夜城街頭',en:'Night City Streets',es:'Calles de Night City',ja:'ナイトシティの街頭'},
+ facYd:{zh:'霓虹、雨幕、企業傭兵與街頭火力。黃黑即是警告。',en:'Neon, rain, corporate mercs and street firepower. Yellow-black means warning.',es:'Neón, lluvia, mercenarios corporativos y fuego callejero. Amarillo y negro: peligro.',ja:'ネオン、雨、企業傭兵とストリートの火力。黄と黒は警告の色。'},
+ facCt:{zh:'義體網路',en:'Cyberware Network',es:'Red de implantes',ja:'サイバーウェア・ネットワーク'},
+ facCd:{zh:'駭入 EMP 癱瘓敵軍，神經加速讓時間為你慢下來。',en:'Hack EMPs paralyze the enemy; neural overdrive slows time for you.',es:'El PEM de hackeo paraliza al enemigo; la aceleración neuronal frena el tiempo para ti.',ja:'ハックEMPで敵を麻痺させ、ニューラル加速で時間を味方につけろ。'},
+ facRt:{zh:'機器軍團',en:'Machine Legion',es:'Legión Mecánica',ja:'マシン軍団'},
+ facRd:{zh:'紅眼骨架、獵殺無人機與空中獵手，永不疲倦。',en:'Red-eyed endoskeletons, hunter drones and aerial predators that never tire.',es:'Endoesqueletos de ojos rojos, drones cazadores y depredadores aéreos incansables.',ja:'赤い眼の骨格、ハンタードローンと空の狩人。決して疲れない。'},
  controls:{zh:'<div><b>WASD / 方向鍵 / 拖曳</b>移動</div><div><b>自動鎖定</b>轉向最近敵軍並自動射擊</div><div><b>SHIFT / 空格</b>衝刺（無敵幀）</div><div><b>點一下技能按鈕</b>立即釋放（Q / E 亦可）</div>',
   en:'<div><b>WASD / Arrows / Drag</b>Move</div><div><b>Auto-lock</b>Turns to the nearest enemy and fires</div><div><b>SHIFT / Space</b>Dash (invincible)</div><div><b>Tap a skill button</b>Instant cast (Q / E work too)</div>',
-  es:'<div><b>WASD / Flechas / Arrastrar</b>Moverse</div><div><b>Fijación automática</b>Apunta al enemigo más cercano y dispara</div><div><b>SHIFT / Espacio</b>Impulso (invencible)</div><div><b>Toca un botón de habilidad</b>Activación inmediata (Q / E también)</div>'},
+  es:'<div><b>WASD / Flechas / Arrastrar</b>Moverse</div><div><b>Fijación automática</b>Apunta al enemigo más cercano y dispara</div><div><b>SHIFT / Espacio</b>Impulso (invencible)</div><div><b>Toca un botón de habilidad</b>Activación inmediata (Q / E también)</div>',ja:'<div><b>WASD / 方向キー / ドラッグ</b>移動</div><div><b>オートロック</b>最寄りの敵へ向いて自動射撃</div><div><b>SHIFT / スペース</b>ダッシュ（無敵）</div><div><b>スキルボタンをタップ</b>即時発動（Q / E も可）</div>'},
  hint:{zh:'<b>WASD / 方向鍵</b> 移動 · 自動鎖定射擊<br><b>SHIFT</b> 衝刺　<b>Q</b> 駭入 EMP　<b>E</b> 神經加速（按一下釋放）',
   en:'<b>WASD / Arrows</b> Move · auto-lock fire<br><b>SHIFT</b> Dash　<b>Q</b> Hack EMP　<b>E</b> Neural overdrive (tap to cast)',
-  es:'<b>WASD / Flechas</b> Moverse · disparo automático<br><b>SHIFT</b> Impulso　<b>Q</b> PEM de hackeo　<b>E</b> Aceleración neuronal (toca para usar)'},
+  es:'<b>WASD / Flechas</b> Moverse · disparo automático<br><b>SHIFT</b> Impulso　<b>Q</b> PEM de hackeo　<b>E</b> Aceleración neuronal (toca para usar)',ja:'<b>WASD / 方向キー</b> 移動 · オートロック射撃<br><b>SHIFT</b> ダッシュ　<b>Q</b> ハックEMP　<b>E</b> ニューラル加速（タップで発動）'},
  menuFooter:{zh:'擊碎敵軍掉落同步碎片 · 每波清空後全圖回收經驗 · 升級時主武器、輔助技能各選一 · 建議橫向遊玩',
   en:'Shatter enemies for sync shards · full-map XP recovery after each wave · pick one weapon and one aux upgrade per level · landscape recommended',
-  es:'Destroza enemigos para obtener fragmentos · recuperación total de XP tras cada oleada · elige un arma y una mejora auxiliar por nivel · se recomienda horizontal'},
- start:{zh:'連 線 作 戰',en:'JACK IN',es:'CONECTAR'},
- resume:{zh:'繼 續 作 戰',en:'RESUME',es:'CONTINUAR'},
- restart:{zh:'重新連線（重開）',en:'Reconnect (restart)',es:'Reconectar (reiniciar)'},
- quitMenu:{zh:'切斷連線（回主選單）',en:'Disconnect (main menu)',es:'Desconectar (menú principal)'},
- backMenu:{zh:'回主選單',en:'Main menu',es:'Menú principal'},
- retry:{zh:'重 新 連 線',en:'RECONNECT',es:'RECONECTAR'},
- pauseTitle:{zh:'連線暫停',en:'Signal Held',es:'Conexión en pausa'},
- goTitle:{zh:'訊號中斷',en:'Signal Lost',es:'Señal perdida'},
- missions:{zh:'任務',en:'Missions',es:'Misiones'},
- shop:{zh:'商店',en:'Shop',es:'Tienda'},
- settings:{zh:'設定',en:'Settings',es:'Ajustes'},
- coins:{zh:'幽靈幣',en:'Ghost Coins',es:'Monedas Fantasma'},
- tabMap:{zh:'地圖 · 6 張',en:'Maps · 6',es:'Mapas · 6'},
- tabSkin:{zh:'皮膚',en:'Skins',es:'Aspectos'},
- tabFx:{zh:'特效',en:'Effects',es:'Efectos'},
- hp:{zh:'義體完整度',en:'Cyberware Integrity',es:'Integridad del implante'},
- shield:{zh:'能量護盾',en:'Energy Shield',es:'Escudo de energía'},
- sync:{zh:'神經同步',en:'Neural Sync',es:'Sincronía neuronal'},
- mainWeapon:{zh:'主武器',en:'Main Weapon',es:'Arma principal'},
- modulesN:{zh:'模組 ×{n}',en:'Modules ×{n}',es:'Módulos ×{n}'},
- enemiesN:{zh:'敵軍 {n}',en:'Enemies {n}',es:'Enemigos {n}'},
- abDash:{zh:'衝刺',en:'Dash',es:'Impulso'},
- abHack:{zh:'駭入 EMP',en:'Hack EMP',es:'PEM hackeo'},
- abSlow:{zh:'神經加速',en:'Overdrive',es:'Aceleración'},
- auxHack:{zh:'駭入 EMP',en:'Hack EMP',es:'PEM de hackeo'},
- auxSlow:{zh:'神經加速',en:'Neural Overdrive',es:'Aceleración neuronal'},
- auxShield:{zh:'護盾',en:'Shield',es:'Escudo'},
- auxDrone:{zh:'戰鬥無人機',en:'Combat Drone',es:'Dron de combate'},
- auxOrbital:{zh:'軌道刀刃',en:'Orbital Blade',es:'Cuchilla orbital'},
- connect:{zh:'連線建立',en:'Connection Established',es:'Conexión establecida'},
- connectSub:{zh:'撐過機器軍團的圍剿',en:'Survive the Machine Legion',es:'Sobrevive a la Legión Mecánica'},
- waveFirst:{zh:'機器軍團接近中',en:'Machine Legion incoming',es:'La Legión Mecánica se acerca'},
- waveNext:{zh:'敵軍增援抵達',en:'Enemy reinforcements arriving',es:'Llegan refuerzos enemigos'},
- waveHunter:{zh:'⚠ 空中獵手接近中 ⚠',en:'⚠ AERIAL HUNTER INCOMING ⚠',es:'⚠ CAZADOR AÉREO EN CAMINO ⚠'},
- areaClear:{zh:'區域清空',en:'Area Cleared',es:'Zona despejada'},
+  es:'Destroza enemigos para obtener fragmentos · recuperación total de XP tras cada oleada · elige un arma y una mejora auxiliar por nivel · se recomienda horizontal',ja:'敵を砕いて同期シャードを回収 · ウェーブ制圧で全マップ経験値を回収 · レベルアップでメイン武器と補助スキルを1つずつ選択 · 横画面推奨'},
+ start:{zh:'連 線 作 戰',en:'JACK IN',es:'CONECTAR',ja:'接 続 開 始'},
+ resume:{zh:'繼 續 作 戰',en:'RESUME',es:'CONTINUAR',ja:'作 戦 再 開'},
+ restart:{zh:'重新連線（重開）',en:'Reconnect (restart)',es:'Reconectar (reiniciar)',ja:'再接続（リスタート）'},
+ quitMenu:{zh:'切斷連線（回主選單）',en:'Disconnect (main menu)',es:'Desconectar (menú principal)',ja:'切断（メインメニューへ）'},
+ backMenu:{zh:'回主選單',en:'Main menu',es:'Menú principal',ja:'メインメニューへ'},
+ retry:{zh:'重 新 連 線',en:'RECONNECT',es:'RECONECTAR',ja:'再 接 続'},
+ pauseTitle:{zh:'連線暫停',en:'Signal Held',es:'Conexión en pausa',ja:'接続一時停止'},
+ goTitle:{zh:'訊號中斷',en:'Signal Lost',es:'Señal perdida',ja:'信号途絶'},
+ missions:{zh:'任務',en:'Missions',es:'Misiones',ja:'ミッション'},
+ shop:{zh:'商店',en:'Shop',es:'Tienda',ja:'ショップ'},
+ settings:{zh:'設定',en:'Settings',es:'Ajustes',ja:'設定'},
+ coins:{zh:'幽靈幣',en:'Ghost Coins',es:'Monedas Fantasma',ja:'ゴーストコイン'},
+ tabMap:{zh:'地圖 · 6 張',en:'Maps · 6',es:'Mapas · 6',ja:'マップ · 6枚'},
+ tabSkin:{zh:'皮膚',en:'Skins',es:'Aspectos',ja:'スキン'},
+ tabFx:{zh:'特效',en:'Effects',es:'Efectos',ja:'エフェクト'},
+ hp:{zh:'義體完整度',en:'Cyberware Integrity',es:'Integridad del implante',ja:'サイバーウェア完全性'},
+ shield:{zh:'能量護盾',en:'Energy Shield',es:'Escudo de energía',ja:'エネルギーシールド'},
+ sync:{zh:'神經同步',en:'Neural Sync',es:'Sincronía neuronal',ja:'ニューラル同期'},
+ mainWeapon:{zh:'主武器',en:'Main Weapon',es:'Arma principal',ja:'メイン武器'},
+ modulesN:{zh:'模組 ×{n}',en:'Modules ×{n}',es:'Módulos ×{n}',ja:'モジュール ×{n}'},
+ enemiesN:{zh:'敵軍 {n}',en:'Enemies {n}',es:'Enemigos {n}',ja:'敵 {n}'},
+ abDash:{zh:'衝刺',en:'Dash',es:'Impulso',ja:'ダッシュ'},
+ abHack:{zh:'駭入 EMP',en:'Hack EMP',es:'PEM hackeo',ja:'ハックEMP'},
+ abSlow:{zh:'神經加速',en:'Overdrive',es:'Aceleración',ja:'ニューラル加速'},
+ auxHack:{zh:'駭入 EMP',en:'Hack EMP',es:'PEM de hackeo',ja:'ハックEMP'},
+ auxSlow:{zh:'神經加速',en:'Neural Overdrive',es:'Aceleración neuronal',ja:'ニューラル加速'},
+ auxShield:{zh:'護盾',en:'Shield',es:'Escudo',ja:'シールド'},
+ auxDrone:{zh:'戰鬥無人機',en:'Combat Drone',es:'Dron de combate',ja:'戦闘ドローン'},
+ auxOrbital:{zh:'軌道刀刃',en:'Orbital Blade',es:'Cuchilla orbital',ja:'軌道ブレード'},
+ connect:{zh:'連線建立',en:'Connection Established',es:'Conexión establecida',ja:'接続確立'},
+ connectSub:{zh:'撐過機器軍團的圍剿',en:'Survive the Machine Legion',es:'Sobrevive a la Legión Mecánica',ja:'マシン軍団の包囲を生き延びろ'},
+ waveFirst:{zh:'機器軍團接近中',en:'Machine Legion incoming',es:'La Legión Mecánica se acerca',ja:'マシン軍団接近中'},
+ waveNext:{zh:'敵軍增援抵達',en:'Enemy reinforcements arriving',es:'Llegan refuerzos enemigos',ja:'敵増援到着'},
+ waveHunter:{zh:'⚠ 空中獵手接近中 ⚠',en:'⚠ AERIAL HUNTER INCOMING ⚠',es:'⚠ CAZADOR AÉREO EN CAMINO ⚠',ja:'⚠ 空中ハンター接近中 ⚠'},
+ areaClear:{zh:'區域清空',en:'Area Cleared',es:'Zona despejada',ja:'エリア制圧'},
  areaClearSub:{zh:'WAVE {w} 完成 · 全圖經驗回收{rec} · 獎勵 +{bonus} · 完整度 +8',
   en:'Wave {w} complete · full-map XP recovery{rec} · bonus +{bonus} · integrity +8',
-  es:'Oleada {w} completada · recuperación total de XP{rec} · bonificación +{bonus} · integridad +8'},
- vacuum:{zh:'全圖經驗回收 ×{n}',en:'Full-map XP recovery ×{n}',es:'Recuperación total de XP ×{n}'},
- hackHit:{zh:'駭入成功 ×{n}',en:'Hack successful ×{n}',es:'Hackeo exitoso ×{n}'},
- hackNone:{zh:'駭入：無目標',en:'Hack: no target',es:'Hackeo: sin objetivo'},
- slowOn:{zh:'神經加速',en:'Neural Overdrive',es:'Aceleración neuronal'},
- shieldBreak:{zh:'護盾破裂',en:'Shield shattered',es:'Escudo roto'},
- repairGet:{zh:'完整度 +28',en:'Integrity +28',es:'Integridad +28'},
- overclockGet:{zh:'射速超頻 8 秒',en:'Fire-rate overclock 8s',es:'Sobrecarga de cadencia 8 s'},
- hunterCharge:{zh:'⚠ 衝鋒',en:'⚠ CHARGING',es:'⚠ EMBISTE'},
- weaponGet:{zh:'主武器：{name}',en:'Main weapon: {name}',es:'Arma principal: {name}'},
- droneGet:{zh:'無人機 ×{n} · 範圍 {r}',en:'Drones ×{n} · range {r}',es:'Drones ×{n} · alcance {r}'},
- orbitalGet:{zh:'刀刃 ×{n} · 半徑 {r}',en:'Blades ×{n} · radius {r}',es:'Cuchillas ×{n} · radio {r}'},
- upMainTitle:{zh:'主武器強化',en:'Main Weapon Upgrade',es:'Mejora de arma principal'},
- upAuxTitle:{zh:'輔助技能強化',en:'Auxiliary Upgrade',es:'Mejora auxiliar'},
- upStepMain:{zh:'STEP 1/2 · 主武器',en:'STEP 1/2 · MAIN WEAPON',es:'PASO 1/2 · ARMA PRINCIPAL'},
- upStepAux:{zh:'STEP 2/2 · 輔助技能',en:'STEP 2/2 · AUXILIARY',es:'PASO 2/2 · AUXILIAR'},
+  es:'Oleada {w} completada · recuperación total de XP{rec} · bonificación +{bonus} · integridad +8',ja:'WAVE {w} 完了 · 全マップ経験値回収{rec} · ボーナス +{bonus} · 完全性 +8'},
+ vacuum:{zh:'全圖經驗回收 ×{n}',en:'Full-map XP recovery ×{n}',es:'Recuperación total de XP ×{n}',ja:'全マップ経験値回収 ×{n}'},
+ hackHit:{zh:'駭入成功 ×{n}',en:'Hack successful ×{n}',es:'Hackeo exitoso ×{n}',ja:'ハック成功 ×{n}'},
+ hackNone:{zh:'駭入：無目標',en:'Hack: no target',es:'Hackeo: sin objetivo',ja:'ハック：対象なし'},
+ slowOn:{zh:'神經加速',en:'Neural Overdrive',es:'Aceleración neuronal',ja:'ニューラル加速'},
+ shieldBreak:{zh:'護盾破裂',en:'Shield shattered',es:'Escudo roto',ja:'シールド破砕'},
+ repairGet:{zh:'完整度 +28',en:'Integrity +28',es:'Integridad +28',ja:'完全性 +28'},
+ overclockGet:{zh:'射速超頻 8 秒',en:'Fire-rate overclock 8s',es:'Sobrecarga de cadencia 8 s',ja:'射速オーバークロック 8秒'},
+ hunterCharge:{zh:'⚠ 衝鋒',en:'⚠ CHARGING',es:'⚠ EMBISTE',ja:'⚠ 突 撃'},
+ weaponGet:{zh:'主武器：{name}',en:'Main weapon: {name}',es:'Arma principal: {name}',ja:'メイン武器：{name}'},
+ droneGet:{zh:'無人機 ×{n} · 範圍 {r}',en:'Drones ×{n} · range {r}',es:'Drones ×{n} · alcance {r}',ja:'ドローン ×{n} · 範囲 {r}'},
+ orbitalGet:{zh:'刀刃 ×{n} · 半徑 {r}',en:'Blades ×{n} · radius {r}',es:'Cuchillas ×{n} · radio {r}',ja:'ブレード ×{n} · 半径 {r}'},
+ upMainTitle:{zh:'主武器強化',en:'Main Weapon Upgrade',es:'Mejora de arma principal',ja:'メイン武器強化'},
+ upAuxTitle:{zh:'輔助技能強化',en:'Auxiliary Upgrade',es:'Mejora auxiliar',ja:'補助スキル強化'},
+ upStepMain:{zh:'STEP 1/2 · 主武器',en:'STEP 1/2 · MAIN WEAPON',es:'PASO 1/2 · ARMA PRINCIPAL',ja:'STEP 1/2 · メイン武器'},
+ upStepAux:{zh:'STEP 2/2 · 輔助技能',en:'STEP 2/2 · AUXILIARY',es:'PASO 2/2 · AUXILIAR',ja:'STEP 2/2 · 補助スキル'},
  upBriefMain:{zh:'先選一項主武器強化——更換武器或加裝模組，已安裝的模組會保留：',
   en:'Pick a main-weapon upgrade first — swap weapons or install a module. Installed modules are kept:',
-  es:'Elige primero una mejora de arma principal: cambia de arma o instala un módulo. Los módulos instalados se conservan:'},
+  es:'Elige primero una mejora de arma principal: cambia de arma o instala un módulo. Los módulos instalados se conservan:',ja:'まずメイン武器の強化を1つ選べ——武器交換かモジュール装着。装着済みモジュールは保持される：'},
  upBriefAux:{zh:'再選一項輔助技能——駭入、護盾、僚機與義體生存：',
   en:'Now pick an auxiliary skill — hacking, shields, wingmen and survival:',
-  es:'Ahora elige una habilidad auxiliar: hackeo, escudos, drones y supervivencia:'},
- tagWeaponSwap:{zh:'主武器 · 更換',en:'MAIN WEAPON · SWAP',es:'ARMA PRINCIPAL · CAMBIO'},
- tagWeaponMod:{zh:'主武器 · 模組',en:'MAIN WEAPON · MODULE',es:'ARMA PRINCIPAL · MÓDULO'},
- tagAux:{zh:'輔助技能',en:'AUXILIARY',es:'AUXILIAR'},
- installedN:{zh:'已安裝 ×{n}',en:'Installed ×{n}',es:'Instalado ×{n}'},
- wpnStat:{zh:'傷害 {dmg}{pel} · 射速 {rate}/秒{extra}',en:'Damage {dmg}{pel} · {rate} shots/s{extra}',es:'Daño {dmg}{pel} · {rate} disparos/s{extra}'},
- wpnPellets:{zh:' × {n} 彈丸',en:' × {n} pellets',es:' × {n} perdigones'},
- wpnAoe:{zh:' · 爆炸半徑 {n}',en:' · blast radius {n}',es:' · radio de explosión {n}'},
- wpnChain:{zh:' · 連鎖 {n}',en:' · chain {n}',es:' · cadena {n}'},
- wpnPierce:{zh:' · 穿透 {n}',en:' · pierce {n}',es:' · perforación {n}'},
- wpnHoming:{zh:' · 自動追蹤',en:' · homing',es:' · teledirigido'},
- wpnSpin:{zh:' · 持續射擊加速',en:' · spins up while firing',es:' · acelera al disparar'},
- wpnFrost:{zh:' · 凍結減速',en:' · freezing slow',es:' · ralentiza al congelar'},
- wpnPull:{zh:' · 引力牽引',en:' · gravity pull',es:' · atracción gravitatoria'},
- wpnBurn:{zh:' · 燃燒',en:' · burning',es:' · quemadura'},
- wpnRicochet:{zh:' · 跳彈 ×{n}',en:' · ricochet ×{n}',es:' · rebote ×{n}'},
- wpnCluster:{zh:' · 集束子母彈 ×{n}',en:' · cluster ×{n}',es:' · racimo ×{n}'},
- loadoutCur:{zh:'目前主武器 <b>{name}</b>',en:'Current weapon <b>{name}</b>',es:'Arma actual <b>{name}</b>'},
- loadoutMods:{zh:'　已安裝：{list}',en:'　Installed: {list}',es:'　Instalado: {list}'},
- loadoutNone:{zh:'　尚未安裝任何模組',en:'　No modules installed yet',es:'　Aún no hay módulos instalados'},
- loadoutDrone:{zh:'無人機 {n}/10 · 範圍 {r}',en:'Drones {n}/10 · range {r}',es:'Drones {n}/10 · alcance {r}'},
- loadoutOrbital:{zh:'刀刃 {n}/10 · 半徑 {r}',en:'Blades {n}/10 · radius {r}',es:'Cuchillas {n}/10 · radio {r}'},
+  es:'Ahora elige una habilidad auxiliar: hackeo, escudos, drones y supervivencia:',ja:'次に補助スキルを1つ選べ——ハッキング、シールド、僚機と生存：'},
+ tagWeaponSwap:{zh:'主武器 · 更換',en:'MAIN WEAPON · SWAP',es:'ARMA PRINCIPAL · CAMBIO',ja:'メイン武器 · 交換'},
+ tagWeaponMod:{zh:'主武器 · 模組',en:'MAIN WEAPON · MODULE',es:'ARMA PRINCIPAL · MÓDULO',ja:'メイン武器 · モジュール'},
+ tagAux:{zh:'輔助技能',en:'AUXILIARY',es:'AUXILIAR',ja:'補助スキル'},
+ installedN:{zh:'已安裝 ×{n}',en:'Installed ×{n}',es:'Instalado ×{n}',ja:'装着済み ×{n}'},
+ wpnStat:{zh:'傷害 {dmg}{pel} · 射速 {rate}/秒{extra}',en:'Damage {dmg}{pel} · {rate} shots/s{extra}',es:'Daño {dmg}{pel} · {rate} disparos/s{extra}',ja:'ダメージ {dmg}{pel} · 射速 {rate}/秒{extra}'},
+ wpnPellets:{zh:' × {n} 彈丸',en:' × {n} pellets',es:' × {n} perdigones',ja:' × {n} ペレット'},
+ wpnAoe:{zh:' · 爆炸半徑 {n}',en:' · blast radius {n}',es:' · radio de explosión {n}',ja:' · 爆発半径 {n}'},
+ wpnChain:{zh:' · 連鎖 {n}',en:' · chain {n}',es:' · cadena {n}',ja:' · 連鎖 {n}'},
+ wpnPierce:{zh:' · 穿透 {n}',en:' · pierce {n}',es:' · perforación {n}',ja:' · 貫通 {n}'},
+ wpnHoming:{zh:' · 自動追蹤',en:' · homing',es:' · teledirigido',ja:' · 自動追尾'},
+ wpnSpin:{zh:' · 持續射擊加速',en:' · spins up while firing',es:' · acelera al disparar',ja:' · 射撃継続で加速'},
+ wpnFrost:{zh:' · 凍結減速',en:' · freezing slow',es:' · ralentiza al congelar',ja:' · 凍結減速'},
+ wpnPull:{zh:' · 引力牽引',en:' · gravity pull',es:' · atracción gravitatoria',ja:' · 重力牽引'},
+ wpnBurn:{zh:' · 燃燒',en:' · burning',es:' · quemadura',ja:' · 燃焼'},
+ wpnRicochet:{zh:' · 跳彈 ×{n}',en:' · ricochet ×{n}',es:' · rebote ×{n}',ja:' · 跳弾 ×{n}'},
+ wpnCluster:{zh:' · 集束子母彈 ×{n}',en:' · cluster ×{n}',es:' · racimo ×{n}',ja:' · クラスター子弾 ×{n}'},
+ loadoutCur:{zh:'目前主武器 <b>{name}</b>',en:'Current weapon <b>{name}</b>',es:'Arma actual <b>{name}</b>',ja:'現在のメイン武器 <b>{name}</b>'},
+ loadoutMods:{zh:'　已安裝：{list}',en:'　Installed: {list}',es:'　Instalado: {list}',ja:'　装着済み：{list}'},
+ loadoutNone:{zh:'　尚未安裝任何模組',en:'　No modules installed yet',es:'　Aún no hay módulos instalados',ja:'　モジュール未装着'},
+ loadoutDrone:{zh:'無人機 {n}/10 · 範圍 {r}',en:'Drones {n}/10 · range {r}',es:'Drones {n}/10 · alcance {r}',ja:'ドローン {n}/10 · 範囲 {r}'},
+ loadoutOrbital:{zh:'刀刃 {n}/10 · 半徑 {r}',en:'Blades {n}/10 · radius {r}',es:'Cuchillas {n}/10 · radio {r}',ja:'ブレード {n}/10 · 半径 {r}'},
  loadoutSkinFx:{zh:'皮膚 <b>{skin}</b>　特效 <b>{fx}</b>　地圖 <b>{map}</b>',
   en:'Skin <b>{skin}</b>　Effect <b>{fx}</b>　Map <b>{map}</b>',
-  es:'Aspecto <b>{skin}</b>　Efecto <b>{fx}</b>　Mapa <b>{map}</b>'},
- loadoutShopMods:{zh:'黑市模組：{list}',en:'Black-market modules: {list}',es:'Módulos del mercado negro: {list}'},
- skinCount:{zh:'義體皮膚 · {n} 款',en:'Cyberware Skins · {n}',es:'Aspectos · {n}'},
- fxCount:{zh:'特效 · {n} 種',en:'Effects · {n}',es:'Efectos · {n}'},
+  es:'Aspecto <b>{skin}</b>　Efecto <b>{fx}</b>　Mapa <b>{map}</b>',ja:'スキン <b>{skin}</b>　エフェクト <b>{fx}</b>　マップ <b>{map}</b>'},
+ loadoutShopMods:{zh:'黑市模組：{list}',en:'Black-market modules: {list}',es:'Módulos del mercado negro: {list}',ja:'ブラックマーケット・モジュール：{list}'},
+ skinCount:{zh:'義體皮膚 · {n} 款',en:'Cyberware Skins · {n}',es:'Aspectos · {n}',ja:'サイバーウェア・スキン · {n}種'},
+ fxCount:{zh:'特效 · {n} 種',en:'Effects · {n}',es:'Efectos · {n}',ja:'エフェクト · {n}種'},
  fxDescSuffix:{zh:'皮膚、特效與地圖可在主選單分頁更換；鎖定品項至商店兌換。',
   en:'Switch skins, effects and maps in the menu tabs; locked items are redeemed in the shop.',
-  es:'Cambia aspectos, efectos y mapas en las pestañas del menú; los artículos bloqueados se canjean en la tienda.'},
- stWaveK:{zh:'抵達波次',en:'Wave Reached',es:'Oleada alcanzada'},
- stKillsK:{zh:'擊碎敵軍',en:'Enemies Shattered',es:'Enemigos destruidos'},
- stScoreK:{zh:'最終分數',en:'Final Score',es:'Puntuación final'},
- stTimeK:{zh:'存活時間',en:'Survival Time',es:'Tiempo de supervivencia'},
+  es:'Cambia aspectos, efectos y mapas en las pestañas del menú; los artículos bloqueados se canjean en la tienda.',ja:'スキン・エフェクト・マップはメインメニューのタブで変更可能。ロック品はショップで交換。'},
+ stWaveK:{zh:'抵達波次',en:'Wave Reached',es:'Oleada alcanzada',ja:'到達ウェーブ'},
+ stKillsK:{zh:'擊碎敵軍',en:'Enemies Shattered',es:'Enemigos destruidos',ja:'撃破した敵'},
+ stScoreK:{zh:'最終分數',en:'Final Score',es:'Puntuación final',ja:'最終スコア'},
+ stTimeK:{zh:'存活時間',en:'Survival Time',es:'Tiempo de supervivencia',ja:'生存時間'},
  goTextFar:{zh:'最終主武器：{name}。你撐到了第 {w} 波——夜城會記得這個訊號。幽靈重新連線，隨時再戰。',
   en:'Final weapon: {name}. You survived to wave {w} — Night City will remember this signal. The ghost reconnects, ready to fight again.',
-  es:'Arma final: {name}. Sobreviviste hasta la oleada {w}: Night City recordará esta señal. El fantasma se reconecta, listo para luchar de nuevo.'},
+  es:'Arma final: {name}. Sobreviviste hasta la oleada {w}: Night City recordará esta señal. El fantasma se reconecta, listo para luchar de nuevo.',ja:'最終メイン武器：{name}。第{w}ウェーブまで生き延びた——ナイトシティはこの信号を覚えている。ゴーストは再接続し、いつでも再戦できる。'},
  goTextNear:{zh:'最終主武器：{name}。你的義體在第 {w} 波的雨幕中熄火。但幽靈不會真的死去——它只會重新連線。',
   en:'Final weapon: {name}. Your cyberware died in the rain of wave {w}. But a ghost never truly dies — it just reconnects.',
-  es:'Arma final: {name}. Tu implante se apagó bajo la lluvia de la oleada {w}. Pero un fantasma nunca muere del todo: solo se reconecta.'},
- missionsTitle:{zh:'任務模組',en:'Mission Module',es:'Módulo de misiones'},
+  es:'Arma final: {name}. Tu implante se apagó bajo la lluvia de la oleada {w}. Pero un fantasma nunca muere del todo: solo se reconecta.',ja:'最終メイン武器：{name}。あなたのサイバーウェアは第{w}ウェーブの雨の中で沈黙した。だがゴーストは本当には死なない——再接続するだけだ。'},
+ missionsTitle:{zh:'任務模組',en:'Mission Module',es:'Módulo de misiones',ja:'ミッション・モジュール'},
  missionsSub:{zh:'完成任務領取幽靈幣 ◆，到幽靈黑市兌換獨一無二的武器、模組、皮膚與特效。進度跨局累計；懸賞任務可無限重複。',
   en:'Complete missions to claim Ghost Coins ◆ and redeem them in the black market for one-of-a-kind weapons, modules, skins and effects. Progress carries across runs; bounties repeat forever.',
-  es:'Completa misiones para reclamar Monedas Fantasma ◆ y canjéalas en el mercado negro por armas, módulos, aspectos y efectos únicos. El progreso se acumula entre partidas; las recompensas se repiten sin fin.'},
- shopTitle:{zh:'幽靈黑市',en:'Ghost Black Market',es:'Mercado Negro Fantasma'},
+  es:'Completa misiones para reclamar Monedas Fantasma ◆ y canjéalas en el mercado negro por armas, módulos, aspectos y efectos únicos. El progreso se acumula entre partidas; las recompensas se repiten sin fin.',ja:'ミッションを達成してゴーストコイン ◆ を受け取り、ブラックマーケットで唯一無二の武器・モジュール・スキン・エフェクトと交換しよう。進捗はランを跨いで累計され、賞金ミッションは無限に繰り返せる。'},
+ shopTitle:{zh:'幽靈黑市',en:'Ghost Black Market',es:'Mercado Negro Fantasma',ja:'ゴースト・ブラックマーケット'},
  shopSub:{zh:'以下品項為黑市限定，無法透過升級或一般選單取得。武器兌換後成為起始武器並加入升級池；模組永久生效；皮膚立即裝備並綁定專屬武器與技能特效；特效立即裝備。',
   en:'Everything here is black-market exclusive — it cannot be obtained from level-ups or the regular menus. Redeemed weapons become your starting weapon and join the upgrade pool; modules are permanent; skins equip instantly with a signature weapon and skill FX; effects equip instantly.',
-  es:'Todo esto es exclusivo del mercado negro: no se obtiene subiendo de nivel ni en los menús normales. Las armas canjeadas se vuelven tu arma inicial y entran en las mejoras; los módulos son permanentes; los aspectos se equipan al instante con arma exclusiva y efectos de habilidad; los efectos se equipan al instante.'},
- shopWeapon:{zh:'武器',en:'Weapons',es:'Armas'},
- shopModule:{zh:'模組',en:'Modules',es:'Módulos'},
- shopSkin:{zh:'皮膚',en:'Skins',es:'Aspectos'},
- shopFx:{zh:'特效',en:'Effects',es:'Efectos'},
- uniqueTag:{zh:'黑市限定 · 獨一無二',en:'BLACK-MARKET EXCLUSIVE',es:'EXCLUSIVO DEL MERCADO NEGRO'},
- buyFor:{zh:'兌換 ◆ {n}',en:'Redeem ◆ {n}',es:'Canjear ◆ {n}'},
- needMore:{zh:'幽靈幣不足 · ◆ {n}',en:'Not enough coins · ◆ {n}',es:'Monedas insuficientes · ◆ {n}'},
- ownedEquip:{zh:'已擁有 · 裝備',en:'Owned · Equip',es:'En propiedad · Equipar'},
- equipped:{zh:'裝備中',en:'Equipped',es:'Equipado'},
- moduleActive:{zh:'已安裝 · 永久生效',en:'Installed · Always active',es:'Instalado · Siempre activo'},
- startWeaponTag:{zh:'起始武器',en:'Starting weapon',es:'Arma inicial'},
- claim:{zh:'領取報酬',en:'Claim reward',es:'Reclamar recompensa'},
- missionDone:{zh:'全部完成',en:'All complete',es:'Todo completado'},
- repeatable:{zh:'可重複懸賞',en:'Repeatable bounty',es:'Recompensa repetible'},
- tierN:{zh:'階段 {n}',en:'Tier {n}',es:'Nivel {n}'},
- toastMission:{zh:'任務完成：{name} — 到任務模組領取 ◆ {n}',en:'Mission complete: {name} — claim ◆ {n} in Missions',es:'Misión completada: {name} — reclama ◆ {n} en Misiones'},
- toastClaimed:{zh:'已領取 ◆ {n} 幽靈幣',en:'Claimed ◆ {n} Ghost Coins',es:'Reclamaste ◆ {n} Monedas Fantasma'},
- toastBought:{zh:'兌換成功：{name}',en:'Redeemed: {name}',es:'Canjeado: {name}'},
- toastEquipped:{zh:'已裝備：{name}',en:'Equipped: {name}',es:'Equipado: {name}'},
- toastLocked:{zh:'黑市限定品項 — 到商店以幽靈幣兌換',en:'Black-market exclusive — redeem it in the shop with Ghost Coins',es:'Exclusivo del mercado negro: canjéalo en la tienda con Monedas Fantasma'},
- settingsTitle:{zh:'設定',en:'Settings',es:'Ajustes'},
- setLang:{zh:'語言',en:'Language',es:'Idioma'},
- setLangD:{zh:'切換介面語言：繁體中文 / English / Español，立即生效。',en:'Switch the interface language: 繁體中文 / English / Español. Applies instantly.',es:'Cambia el idioma de la interfaz: 繁體中文 / English / Español. Se aplica al instante.'},
- setSound:{zh:'音效與音樂',en:'Sound & Music',es:'Sonido y música'},
- setSoundD:{zh:'音樂、環境聲與戰鬥音效總開關（M 鍵亦可）。',en:'Master switch for music, ambience and combat SFX (M key works too).',es:'Interruptor general de la música, el ambiente y los efectos de combate (la tecla M también funciona).'},
- setMusic:{zh:'音樂曲目',en:'Music Track',es:'Pista de música'},
- setMusicD:{zh:'自動模式依地圖切換曲目，空中獵手波改播獵手警報；也可固定播放單一曲目，點選後於下一拍切換。',en:'Auto mode follows the map and switches to the hunter alarm on aerial-hunter waves; or lock a single track. Changes land on the next beat.',es:'El modo automático sigue el mapa y cambia a la alarma del cazador en las oleadas del cazador aéreo; o fija una sola pista. El cambio entra en el siguiente tiempo.'},
- trackAuto:{zh:'自動（依地圖／波次）',en:'Auto (map / wave)',es:'Auto (mapa / oleada)'},
- nowPlaying:{zh:'♪ 目前播放：{name}',en:'♪ Now playing: {name}',es:'♪ Sonando: {name}'},
- setDmg:{zh:'傷害數字',en:'Damage Numbers',es:'Números de daño'},
- setDmgD:{zh:'顯示每次命中的傷害浮字。',en:'Show floating damage numbers on every hit.',es:'Muestra los números de daño flotantes en cada impacto.'},
- setSave:{zh:'存檔碼',en:'Save Code',es:'Código de guardado'},
+  es:'Todo esto es exclusivo del mercado negro: no se obtiene subiendo de nivel ni en los menús normales. Las armas canjeadas se vuelven tu arma inicial y entran en las mejoras; los módulos son permanentes; los aspectos se equipan al instante con arma exclusiva y efectos de habilidad; los efectos se equipan al instante.',ja:'ここにあるのはすべてブラックマーケット限定品で、レベルアップや通常メニューでは入手できない。武器は交換後に初期武器となり強化プールに加わる。モジュールは永続効果。スキンは専用武器とスキルエフェクト付きで即装備、エフェクトも即装備される。'},
+ shopWeapon:{zh:'武器',en:'Weapons',es:'Armas',ja:'武器'},
+ shopModule:{zh:'模組',en:'Modules',es:'Módulos',ja:'モジュール'},
+ shopSkin:{zh:'皮膚',en:'Skins',es:'Aspectos',ja:'スキン'},
+ shopFx:{zh:'特效',en:'Effects',es:'Efectos',ja:'エフェクト'},
+ uniqueTag:{zh:'黑市限定 · 獨一無二',en:'BLACK-MARKET EXCLUSIVE',es:'EXCLUSIVO DEL MERCADO NEGRO',ja:'ブラックマーケット限定 · 唯一無二'},
+ buyFor:{zh:'兌換 ◆ {n}',en:'Redeem ◆ {n}',es:'Canjear ◆ {n}',ja:'交換 ◆ {n}'},
+ needMore:{zh:'幽靈幣不足 · ◆ {n}',en:'Not enough coins · ◆ {n}',es:'Monedas insuficientes · ◆ {n}',ja:'ゴーストコイン不足 · ◆ {n}'},
+ ownedEquip:{zh:'已擁有 · 裝備',en:'Owned · Equip',es:'En propiedad · Equipar',ja:'所持済み · 装備'},
+ equipped:{zh:'裝備中',en:'Equipped',es:'Equipado',ja:'装備中'},
+ moduleActive:{zh:'已安裝 · 永久生效',en:'Installed · Always active',es:'Instalado · Siempre activo',ja:'装着済み · 永続効果'},
+ startWeaponTag:{zh:'起始武器',en:'Starting weapon',es:'Arma inicial',ja:'初期武器'},
+ claim:{zh:'領取報酬',en:'Claim reward',es:'Reclamar recompensa',ja:'報酬を受け取る'},
+ missionDone:{zh:'全部完成',en:'All complete',es:'Todo completado',ja:'すべて完了'},
+ repeatable:{zh:'可重複懸賞',en:'Repeatable bounty',es:'Recompensa repetible',ja:'繰り返し賞金'},
+ tierN:{zh:'階段 {n}',en:'Tier {n}',es:'Nivel {n}',ja:'段階 {n}'},
+ toastMission:{zh:'任務完成：{name} — 到任務模組領取 ◆ {n}',en:'Mission complete: {name} — claim ◆ {n} in Missions',es:'Misión completada: {name} — reclama ◆ {n} en Misiones',ja:'ミッション完了：{name} — ミッション・モジュールで ◆ {n} を受け取ろう'},
+ toastClaimed:{zh:'已領取 ◆ {n} 幽靈幣',en:'Claimed ◆ {n} Ghost Coins',es:'Reclamaste ◆ {n} Monedas Fantasma',ja:'◆ {n} ゴーストコインを受け取った'},
+ toastBought:{zh:'兌換成功：{name}',en:'Redeemed: {name}',es:'Canjeado: {name}',ja:'交換成功：{name}'},
+ toastEquipped:{zh:'已裝備：{name}',en:'Equipped: {name}',es:'Equipado: {name}',ja:'装備した：{name}'},
+ toastLocked:{zh:'黑市限定品項 — 到商店以幽靈幣兌換',en:'Black-market exclusive — redeem it in the shop with Ghost Coins',es:'Exclusivo del mercado negro: canjéalo en la tienda con Monedas Fantasma',ja:'ブラックマーケット限定品 — ショップでゴーストコインと交換しよう'},
+ settingsTitle:{zh:'設定',en:'Settings',es:'Ajustes',ja:'設定'},
+ setLang:{zh:'語言',en:'Language',es:'Idioma',ja:'言語'},
+ setLangD:{zh:'切換介面語言：繁體中文 / English / Español / 日本語，立即生效。',en:'Switch the interface language: 繁體中文 / English / Español / 日本語. Applies instantly.',es:'Cambia el idioma de la interfaz: 繁體中文 / English / Español / 日本語. Se aplica al instante.',ja:'インターフェース言語を切り替える：繁體中文 / English / Español / 日本語。即時反映。'},
+ setSound:{zh:'音效與音樂',en:'Sound & Music',es:'Sonido y música',ja:'サウンドと音楽'},
+ setSoundD:{zh:'音樂、環境聲與戰鬥音效總開關（M 鍵亦可）。',en:'Master switch for music, ambience and combat SFX (M key works too).',es:'Interruptor general de la música, el ambiente y los efectos de combate (la tecla M también funciona).',ja:'音楽・環境音・戦闘効果音のマスタースイッチ（Mキーでも可）。'},
+ setMusic:{zh:'音樂曲目',en:'Music Track',es:'Pista de música',ja:'音楽トラック'},
+ setMusicD:{zh:'自動模式依地圖切換曲目，空中獵手波改播獵手警報；也可固定播放單一曲目，點選後於下一拍切換。',en:'Auto mode follows the map and switches to the hunter alarm on aerial-hunter waves; or lock a single track. Changes land on the next beat.',es:'El modo automático sigue el mapa y cambia a la alarma del cazador en las oleadas del cazador aéreo; o fija una sola pista. El cambio entra en el siguiente tiempo.',ja:'自動モードはマップに応じて曲を切り替え、空中ハンターのウェーブではハンター警報に変わる。1曲に固定も可能で、選択は次の拍で反映される。'},
+ trackAuto:{zh:'自動（依地圖／波次）',en:'Auto (map / wave)',es:'Auto (mapa / oleada)',ja:'自動（マップ／ウェーブ）'},
+ nowPlaying:{zh:'♪ 目前播放：{name}',en:'♪ Now playing: {name}',es:'♪ Sonando: {name}',ja:'♪ 再生中：{name}'},
+ setDmg:{zh:'傷害數字',en:'Damage Numbers',es:'Números de daño',ja:'ダメージ数字'},
+ setDmgD:{zh:'顯示每次命中的傷害浮字。',en:'Show floating damage numbers on every hit.',es:'Muestra los números de daño flotantes en cada impacto.',ja:'命中ごとにダメージの浮動数字を表示する。'},
+ setSave:{zh:'存檔碼',en:'Save Code',es:'Código de guardado',ja:'セーブコード'},
  setSaveD:{zh:'幽靈幣、黑市武器／模組／皮膚／特效、任務進度與裝備設定會自動打包成存檔碼（兌換、領獎、換裝備、遊戲結束時自動更新）。更新前複製保存，更新後貼回下方匯入即可還原；匯入會覆蓋目前進度。',
   en:'Ghost Coins, black-market weapons / modules / skins / effects, mission progress and loadout are packed into a save code automatically (updated on redeem, claim, equip and game over). Copy it before an update, paste it below after to restore. Importing overwrites current progress.',
-  es:'Las Monedas Fantasma, armas / módulos / aspectos / efectos del mercado negro, el progreso de misiones y tu equipo se empaquetan en un código automáticamente (se actualiza al canjear, reclamar, equipar y al terminar la partida). Cópialo antes de actualizar y pégalo abajo después para restaurar. Importar sobrescribe el progreso actual.'},
- copySave:{zh:'複製存檔碼',en:'Copy Save Code',es:'Copiar código'},
- downloadSave:{zh:'下載存檔檔',en:'Download Save File',es:'Descargar archivo'},
- importSave:{zh:'匯入存檔碼',en:'Import Save Code',es:'Importar código'},
- importConfirm:{zh:'確定覆蓋目前進度？再按一次匯入',en:'Overwrite current progress? Tap again to import',es:'¿Sobrescribir el progreso actual? Toca de nuevo para importar'},
- savePlaceholder:{zh:'把之前保存的存檔碼貼在這裡（NGP1.…）',en:'Paste your saved code here (NGP1.…)',es:'Pega aquí tu código guardado (NGP1.…)'},
+  es:'Las Monedas Fantasma, armas / módulos / aspectos / efectos del mercado negro, el progreso de misiones y tu equipo se empaquetan en un código automáticamente (se actualiza al canjear, reclamar, equipar y al terminar la partida). Cópialo antes de actualizar y pégalo abajo después para restaurar. Importar sobrescribe el progreso actual.',ja:'ゴーストコイン、ブラックマーケットの武器／モジュール／スキン／エフェクト、ミッション進捗と装備設定は自動でセーブコードにまとめられる（交換・受取・装備変更・ゲーム終了時に自動更新）。更新前にコピーして保存し、更新後に下へ貼り付けてインポートすれば復元できる。インポートは現在の進捗を上書きする。'},
+ copySave:{zh:'複製存檔碼',en:'Copy Save Code',es:'Copiar código',ja:'セーブコードをコピー'},
+ downloadSave:{zh:'下載存檔檔',en:'Download Save File',es:'Descargar archivo',ja:'セーブファイルをダウンロード'},
+ importSave:{zh:'匯入存檔碼',en:'Import Save Code',es:'Importar código',ja:'セーブコードをインポート'},
+ importConfirm:{zh:'確定覆蓋目前進度？再按一次匯入',en:'Overwrite current progress? Tap again to import',es:'¿Sobrescribir el progreso actual? Toca de nuevo para importar',ja:'現在の進捗を上書きする？もう一度押してインポート'},
+ savePlaceholder:{zh:'把之前保存的存檔碼貼在這裡（NGP1.…）',en:'Paste your saved code here (NGP1.…)',es:'Pega aquí tu código guardado (NGP1.…)',ja:'保存したセーブコードをここに貼り付け（NGP1.…）'},
  saveSummary:{zh:'◆ {coins} · 武器 {w} · 模組 {m} · 皮膚 {s} · 特效 {f} · 更新於 {time}',
   en:'◆ {coins} · Weapons {w} · Modules {m} · Skins {s} · Effects {f} · Updated {time}',
-  es:'◆ {coins} · Armas {w} · Módulos {m} · Aspectos {s} · Efectos {f} · Actualizado {time}'},
- goSaveLabel:{zh:'存檔碼已自動更新 · 複製保存，更新後匯入還原',en:'Save code auto-updated · copy it, import after updates',es:'Código actualizado automáticamente · cópialo e impórtalo tras actualizar'},
- toastAutoSaved:{zh:'存檔碼已自動更新 — 結算畫面可複製保存',en:'Save code auto-updated — copy it on the results screen',es:'Código actualizado automáticamente: cópialo en la pantalla de resultados'},
- toastCopied:{zh:'存檔碼已複製 — 貼到安全的地方保存',en:'Save code copied — store it somewhere safe',es:'Código copiado: guárdalo en un lugar seguro'},
- toastCopyFail:{zh:'複製失敗 — 請長按存檔碼手動複製',en:'Copy failed — long-press the code to copy manually',es:'No se pudo copiar: mantén presionado el código para copiarlo manualmente'},
- toastDownloaded:{zh:'存檔檔已下載',en:'Save file downloaded',es:'Archivo de guardado descargado'},
- toastImportEmpty:{zh:'先把存檔碼貼進匯入欄',en:'Paste a save code into the import box first',es:'Primero pega un código en el cuadro de importación'},
- toastImportBad:{zh:'存檔碼無效或不完整 — 檢查是否漏字',en:'Invalid or incomplete save code — check for missing characters',es:'Código inválido o incompleto: revisa si faltan caracteres'},
- toastImportWarn:{zh:'匯入會覆蓋目前的幽靈幣與黑市物品',en:'Importing overwrites your current coins and black-market items',es:'Importar sobrescribe tus monedas y objetos actuales'},
+  es:'◆ {coins} · Armas {w} · Módulos {m} · Aspectos {s} · Efectos {f} · Actualizado {time}',ja:'◆ {coins} · 武器 {w} · モジュール {m} · スキン {s} · エフェクト {f} · 更新 {time}'},
+ goSaveLabel:{zh:'存檔碼已自動更新 · 複製保存，更新後匯入還原',en:'Save code auto-updated · copy it, import after updates',es:'Código actualizado automáticamente · cópialo e impórtalo tras actualizar',ja:'セーブコード自動更新済み · コピーして保存し、更新後にインポートで復元'},
+ toastAutoSaved:{zh:'存檔碼已自動更新 — 結算畫面可複製保存',en:'Save code auto-updated — copy it on the results screen',es:'Código actualizado automáticamente: cópialo en la pantalla de resultados',ja:'セーブコード自動更新済み — 結果画面でコピーして保存'},
+ toastCopied:{zh:'存檔碼已複製 — 貼到安全的地方保存',en:'Save code copied — store it somewhere safe',es:'Código copiado: guárdalo en un lugar seguro',ja:'セーブコードをコピーした — 安全な場所に保存しよう'},
+ toastCopyFail:{zh:'複製失敗 — 請長按存檔碼手動複製',en:'Copy failed — long-press the code to copy manually',es:'No se pudo copiar: mantén presionado el código para copiarlo manualmente',ja:'コピー失敗 — セーブコードを長押しして手動でコピー'},
+ toastDownloaded:{zh:'存檔檔已下載',en:'Save file downloaded',es:'Archivo de guardado descargado',ja:'セーブファイルをダウンロードした'},
+ toastImportEmpty:{zh:'先把存檔碼貼進匯入欄',en:'Paste a save code into the import box first',es:'Primero pega un código en el cuadro de importación',ja:'まずセーブコードをインポート欄に貼り付け'},
+ toastImportBad:{zh:'存檔碼無效或不完整 — 檢查是否漏字',en:'Invalid or incomplete save code — check for missing characters',es:'Código inválido o incompleto: revisa si faltan caracteres',ja:'セーブコードが無効か不完全 — 欠けた文字がないか確認'},
+ toastImportWarn:{zh:'匯入會覆蓋目前的幽靈幣與黑市物品',en:'Importing overwrites your current coins and black-market items',es:'Importar sobrescribe tus monedas y objetos actuales',ja:'インポートすると現在のゴーストコインとブラックマーケット品が上書きされる'},
  toastImported:{zh:'存檔已匯入：◆ {coins} · 武器 {w} · 模組 {m} · 皮膚 {s} · 特效 {f}',
   en:'Save imported: ◆ {coins} · Weapons {w} · Modules {m} · Skins {s} · Effects {f}',
-  es:'Guardado importado: ◆ {coins} · Armas {w} · Módulos {m} · Aspectos {s} · Efectos {f}'},
+  es:'Guardado importado: ◆ {coins} · Armas {w} · Módulos {m} · Aspectos {s} · Efectos {f}',ja:'セーブをインポートした：◆ {coins} · 武器 {w} · モジュール {m} · スキン {s} · エフェクト {f}'},
  droneDesc:{zh:'+1 台僚機（{n}/10）自動射擊，攻擊範圍 {range}，盤旋半徑同步擴大',
   en:'+1 wingman drone ({n}/10) that fires automatically; attack range {range}, orbit radius grows too',
-  es:'+1 dron de apoyo ({n}/10) que dispara automáticamente; alcance de ataque {range}, el radio orbital también crece'},
+  es:'+1 dron de apoyo ({n}/10) que dispara automáticamente; alcance de ataque {range}, el radio orbital también crece',ja:'僚機ドローン +1（{n}/10）が自動射撃。攻撃範囲 {range}、周回半径も拡大'},
  orbitalDesc:{zh:'+1 片環繞刀刃（{n}/10），攻擊半徑 {range}，刀刃同步放大',
   en:'+1 orbiting blade ({n}/10); attack radius {range}, blades grow too',
-  es:'+1 cuchilla orbital ({n}/10); radio de ataque {range}, las cuchillas también crecen'},
+  es:'+1 cuchilla orbital ({n}/10); radio de ataque {range}, las cuchillas también crecen',ja:'周回ブレード +1（{n}/10）。攻撃半径 {range}、ブレードも拡大'},
  skinCardD:{zh:'黑市限定皮膚，兌換後立即裝備，可在主選單與暫停選單更換。',
   en:'Black-market exclusive skin. Equips instantly on redeem; switch anytime in the menu or pause screen.',
-  es:'Aspecto exclusivo del mercado negro. Se equipa al canjearlo; cámbialo en el menú o en pausa.'},
-sigWpnTag:{zh:'皮膚專屬武器',en:'Skin-exclusive weapon',es:'Arma exclusiva del aspecto'},
+  es:'Aspecto exclusivo del mercado negro. Se equipa al canjearlo; cámbialo en el menú o en pausa.',ja:'ブラックマーケット限定スキン。交換後すぐに装備され、メインメニューと一時停止メニューで変更できる。'},
+sigWpnTag:{zh:'皮膚專屬武器',en:'Skin-exclusive weapon',es:'Arma exclusiva del aspecto',ja:'スキン専用武器'},
 sigNote:{zh:'專屬武器「{wpn}」· 技能特效：衝刺「{dash}」、EMP「{emp}」、神經加速「{slow}」。裝備期間主武器固定為專屬武器，升級只出現模組。',
 en:'Signature weapon [{wpn}] · Skill FX: Dash "{dash}", EMP "{emp}", Overdrive "{slow}". While equipped, your main weapon is locked to the signature weapon; level-ups offer modules only.',
-es:'Arma exclusiva [{wpn}] · Efectos: Impulso «{dash}», PEM «{emp}», Aceleración «{slow}». Con este aspecto tu arma principal queda fijada a la exclusiva; las mejoras solo ofrecen módulos.'},
- toastNeedCoins:{zh:'幽靈幣不足 — 完成任務賺取更多 ◆',en:'Not enough Ghost Coins — complete missions to earn more ◆',es:'Monedas Fantasma insuficientes: completa misiones para ganar más ◆'},
- ariaPause:{zh:'暫停',en:'Pause',es:'Pausa'},
- ariaMute:{zh:'靜音切換',en:'Toggle mute',es:'Silenciar'},
- on:{zh:'開啟',en:'On',es:'Activado'},
- off:{zh:'關閉',en:'Off',es:'Desactivado'}
+es:'Arma exclusiva [{wpn}] · Efectos: Impulso «{dash}», PEM «{emp}», Aceleración «{slow}». Con este aspecto tu arma principal queda fijada a la exclusiva; las mejoras solo ofrecen módulos.',ja:'専用武器「{wpn}」· スキルエフェクト：ダッシュ「{dash}」、EMP「{emp}」、ニューラル加速「{slow}」。装備中はメイン武器が専用武器に固定され、レベルアップではモジュールのみ出現する。'},
+ toastNeedCoins:{zh:'幽靈幣不足 — 完成任務賺取更多 ◆',en:'Not enough Ghost Coins — complete missions to earn more ◆',es:'Monedas Fantasma insuficientes: completa misiones para ganar más ◆',ja:'ゴーストコイン不足 — ミッションを達成して ◆ を稼ごう'},
+ ariaPause:{zh:'暫停',en:'Pause',es:'Pausa',ja:'一時停止'},
+ ariaMute:{zh:'靜音切換',en:'Toggle mute',es:'Silenciar',ja:'ミュート切替'},
+ on:{zh:'開啟',en:'On',es:'Activado',ja:'オン'},
+ setFont:{zh:'字型',en:'Font',es:'Fuente',ja:'フォント'},
+ setFontD:{zh:'切換全遊戲介面字型，立即生效，選擇會存入存檔碼。',en:'Switch the font for the whole game UI. Applies instantly and is stored in your save code.',es:'Cambia la fuente de toda la interfaz. Se aplica al instante y se guarda en tu código.',ja:'ゲーム全体のフォントを切り替える。即時反映され、セーブコードに保存される。'},
+ fontDefault:{zh:'預設',en:'Default',es:'Predeterminada',ja:'デフォルト'},
+ fontSerif:{zh:'明朝／襯線',en:'Serif',es:'Serif',ja:'明朝／セリフ'},
+ fontRound:{zh:'圓體',en:'Rounded',es:'Redondeada',ja:'丸ゴシック'},
+ fontMono:{zh:'等寬／終端機',en:'Monospace',es:'Monoespaciada',ja:'等幅／ターミナル'},
+ setFontImport:{zh:'匯入字型',en:'Import Font',es:'Importar fuente',ja:'フォントをインポート'},
+ fontImportBtn:{zh:'選擇字型檔…',en:'Choose font file…',es:'Elegir archivo de fuente…',ja:'フォントファイルを選択…'},
+ fontRemove:{zh:'移除匯入字型',en:'Remove imported font',es:'Quitar fuente importada',ja:'インポートしたフォントを削除'},
+ fontImportD:{zh:'匯入自己的字型檔（.ttf / .otf / .woff / .woff2，上限 20MB），匯入後成為可選字型並立即套用。字型授權由使用者自行負責。',en:'Import your own font file (.ttf / .otf / .woff / .woff2, up to 20MB). It becomes a selectable font and applies instantly. Font licensing is your own responsibility.',es:'Importa tu propio archivo de fuente (.ttf / .otf / .woff / .woff2, hasta 20MB). Se vuelve una fuente seleccionable y se aplica al instante. La licencia de la fuente es tu responsabilidad.',ja:'自分のフォントファイル（.ttf / .otf / .woff / .woff2、最大20MB）をインポート。選択可能なフォントになり即時適用される。フォントのライセンスは自己責任で。'},
+ fontSessionOnly:{zh:'此版本匯入的字型僅本次工作階段有效，重新開啟後需重新匯入。',en:'In this version an imported font lasts for this session only; re-import it after reopening.',es:'En esta versión la fuente importada solo dura esta sesión; vuelve a importarla al reabrir.',ja:'このバージョンではインポートしたフォントは今回のセッションのみ有効。再度開いたら再インポートが必要。'},
+ fontStoredHint:{zh:'匯入的字型會保存在本機，重新開啟時自動載入。',en:'The imported font is stored on this device and loads automatically on startup.',es:'La fuente importada se guarda en este dispositivo y se carga automáticamente al iniciar.',ja:'インポートしたフォントはこの端末に保存され、起動時に自動で読み込まれる。'},
+ fontCurrent:{zh:'目前匯入：{name}',en:'Imported: {name}',es:'Importada: {name}',ja:'インポート済み：{name}'},
+ fontErrType:{zh:'不支援的檔案格式 — 請選擇 .ttf / .otf / .woff / .woff2 字型檔。',en:'Unsupported file type — choose a .ttf / .otf / .woff / .woff2 font file.',es:'Tipo de archivo no compatible: elige una fuente .ttf / .otf / .woff / .woff2.',ja:'対応していない形式——.ttf / .otf / .woff / .woff2 のフォントファイルを選択してください。'},
+ fontErrSize:{zh:'字型檔超過 20MB 上限。',en:'Font file exceeds the 20MB limit.',es:'El archivo de fuente supera el límite de 20MB.',ja:'フォントファイルが20MBの上限を超えている。'},
+ fontErrLoad:{zh:'字型載入失敗 — 檔案可能已損壞或不是有效字型。',en:'Font failed to load — the file may be damaged or not a valid font.',es:'La fuente no se pudo cargar: el archivo puede estar dañado o no ser válido.',ja:'フォントの読み込みに失敗——ファイルが破損しているか、有効なフォントではない可能性がある。'},
+ toastFontImported:{zh:'字型已匯入並套用：{name}',en:'Font imported and applied: {name}',es:'Fuente importada y aplicada: {name}',ja:'フォントをインポートして適用した：{name}'},
+ toastFontRemoved:{zh:'已移除匯入字型，回到預設',en:'Imported font removed — back to default',es:'Fuente importada eliminada: de vuelta a la predeterminada',ja:'インポートしたフォントを削除し、デフォルトに戻した'},
+ hackedLabel:{zh:'⌁ 駭入中 ⌁',en:'⌁ HACKED ⌁',es:'⌁ HACKEADO ⌁',ja:'⌁ ハック中 ⌁'},
+ off:{zh:'關閉',en:'Off',es:'Desactivado',ja:'オフ'}
 };
 function t(key,vars){
   var e=STR[key],str=e?(e[lang]||e.zh):key;
@@ -871,159 +973,162 @@ function t(key,vars){
 }
 /* 名稱／說明三語對照（zh 沿用資料本體） */
 var NAME_I18N={
- wpn:{rifle:['Pulse Rifle','Rifle de pulsos'],smg:['Neon SMG','Subfusil de neón'],shotgun:['Breacher Shotgun','Escopeta de asalto'],
-  rail:['Railgun','Cañón de riel'],plasma:['Plasma Cannon','Cañón de plasma'],arc:['Arc Gun','Pistola de arco'],
-  missile:['Homing Missiles','Misiles teledirigidos'],minigun:['Minigun','Minigun'],
-  cryo:['Cryo Sprayer','Rociador criogénico'],tempest:['Tempest Coil','Bobina de tormenta'],
-  swarm:['Swarm Launcher','Lanzador de enjambre'],void:['Void Singularity','Singularidad del vacío'],
-  sawblade:['Sawblade Launcher','Lanzador de sierras'],sunlance:['Corona Lance','Lanza de la corona'],
-  cluster:['Cluster Mortar','Mortero de racimo'],specter:['Specter Piercer','Perforador espectral'],
-  judgement:['Judgement Cannon','Cañón del juicio'],
-prism:['Prism Projector','Proyector prisma'],crescent:['Blood-Moon Katana','Katana de luna de sangre'],
-starcore:['Nebula Starcore','Núcleo estelar de nebulosa'],siege:['Siege Cannon','Cañón de asedio'],
-spray:['Neon Spray Cannon','Cañón de aerosol neón'],horus:['Eye of Horus','Ojo de Horus'],
-dragonbreath:['Dragon Breath','Aliento de dragón'],feather:['Seraph Feathers','Plumas de serafín']},
- wpnD:{rifle:['Balanced, reliable street firepower with solid range and fire rate.','Potencia callejera equilibrada y fiable, con buen alcance y cadencia.'],
-  smg:['A rain of bullets. Point-blank suppression nothing can withstand.','Una lluvia de balas. Supresión a quemarropa que nada puede resistir.'],
-  shotgun:['Six pellets per shot — turns endoskeletons into scrap up close.','Seis perdigones por disparo: convierte endoesqueletos en chatarra de cerca.'],
-  rail:['A hypersonic slug that pierces the whole battle line, clearing a path in one shot.','Un proyectil hipersónico que perfora toda la línea de batalla y abre un camino de un disparo.'],
-  plasma:['Slow but deadly plasma orbs that explode on impact.','Orbes de plasma lentos pero letales que explotan al impactar.'],
-  arc:['Current leaps between enemies — the denser the pack, the better it arcs.','La corriente salta entre enemigos: cuanto más denso el grupo, mejor salta.'],
-  missile:['Micro-missiles track their targets and finish with a blast.','Micromisiles que persiguen a sus objetivos y terminan con una explosión.'],
-  minigun:['Sustained fire spins it faster and faster; at full speed nothing dares approach.','El fuego sostenido lo acelera cada vez más; a plena velocidad nada se atreve a acercarse.'],
-  cryo:['A cone of liquid nitrogen that freezes the pack solid and slows everything it touches. Black-market exclusive.','Un cono de nitrógeno líquido que congela al grupo y ralentiza todo lo que toca. Exclusivo del mercado negro.'],
-  tempest:['A storm coil whose lightning chains through six targets at once. Black-market exclusive.','Una bobina de tormenta cuyo rayo encadena seis objetivos a la vez. Exclusivo del mercado negro.'],
-  swarm:['Launches three homing micro-missiles per volley — a hunting swarm. Black-market exclusive.','Lanza tres micromisiles teledirigidos por salva: un enjambre cazador. Exclusivo del mercado negro.'],
-  void:['Fires a miniature black hole that drags enemies in, then implodes. Black-market exclusive.','Dispara un agujero negro en miniatura que arrastra a los enemigos y luego implosiona. Exclusivo del mercado negro.'],
-  sawblade:['Spinning saw discs pierce one enemy, then ricochet into the next two. Black-market exclusive.','Discos de sierra giratorios que perforan a un enemigo y rebotan a los dos siguientes. Exclusivo del mercado negro.'],
-  sunlance:['A lance of compressed corona fire that pierces the line and sets everything it touches ablaze. Black-market exclusive.','Una lanza de fuego de corona comprimido que perfora la línea y prende todo lo que toca. Exclusivo del mercado negro.'],
-  cluster:['A heavy shell that bursts into six bomblets on impact, carpeting the pack. Black-market exclusive.','Un proyectil pesado que estalla en seis bombas al impactar y cubre al grupo. Exclusivo del mercado negro.'],
-  specter:['Ghost rounds curve after their targets and pass through two bodies. Black-market exclusive.','Proyectiles fantasma que giran tras sus objetivos y atraviesan dos cuerpos. Exclusivo del mercado negro.'],
-  judgement:['An orbital judgement round: pierces everything and detonates as it goes. Black-market exclusive.','Un proyectil de juicio orbital: lo perfora todo y detona a su paso. Exclusivo del mercado negro.'],
-prism:['Holo Phantom signature weapon: fires three piercing prism shards in a fan.','Arma exclusiva del Fantasma holográfico: dispara tres fragmentos de prisma perforantes en abanico.'],
-crescent:['Blood Moon Ronin signature weapon: crescent slash waves that pierce the whole pack.','Arma exclusiva del Ronin de la luna de sangre: ondas cortantes en creciente que perforan todo el grupo.'],
-starcore:['Nebula Sovereign signature weapon: twin homing star orbs that burst on impact.','Arma exclusiva del Soberano de la nebulosa: dos orbes estelares teledirigidos que estallan al impactar.'],
-siege:['Heavy Mech signature weapon: a siege shell with a huge blast and knockback.','Arma exclusiva del Mecha pesado: un proyectil de asedio con gran explosión y empuje.'],
-spray:['Street Graffiti signature weapon: a cone of neon paint that shreds up close.','Arma exclusiva del Grafiti callejero: un cono de pintura neón que destroza de cerca.'],
-horus:['Pharaoh Authority signature weapon: the Eye of Horus hunts targets and pierces through.','Arma exclusiva de la Autoridad del faraón: el Ojo de Horus caza objetivos y los perfora.'],
-dragonbreath:['Dragonscale Armor signature weapon: emerald dragon fire that sets the pack ablaze.','Arma exclusiva de la Armadura de escamas de dragón: fuego esmeralda que prende al grupo.'],
-feather:['Seraphim signature weapon: four homing light-feathers that pierce their targets.','Arma exclusiva del Serafín: cuatro plumas de luz teledirigidas que perforan a sus objetivos.']},
- skin:{night:['Night City Yellow','Amarillo Night City'],ghost:['Ghost Cyan','Cian fantasma'],crimson:['Crimson Hunter','Cazador carmesí'],
-  violet:['Violet Hacker','Hacker violeta'],mono:['Terminator Silver','Plata Terminator'],toxic:['Toxic Erosion','Erosión tóxica'],
-  frost:['Arctic Icefield','Campo de hielo ártico'],magma:['Magma Core','Núcleo de magma'],sakura:['Sakura Cyberware','Implante sakura'],
-  abyss:['Abyss Hunter','Cazador del abismo'],gold:['Golden Emperor','Emperador dorado'],void:['Void Walker','Caminante del vacío'],
-  holo:['Holo Phantom','Fantasma holográfico'],bloodmoon:['Blood Moon Ronin','Ronin de la luna de sangre'],nebula:['Nebula Sovereign','Soberano de la nebulosa'],
-  mech:['Heavy Mech','Mecha pesado'],graffiti:['Street Graffiti','Grafiti callejero'],pharaoh:['Pharaoh Authority','Autoridad del faraón'],
-  dragon:['Dragonscale Armor','Armadura de escamas de dragón'],seraph:['Seraphim','Serafín']},
- fx:{classic:['Classic','Clásico'],neon:['Neon Trail','Estela de neón'],arc:['Arc Echo','Eco de arco'],ember:['Embers','Brasas'],
-  frost:['Frost Trail','Estela de escarcha'],toxic:['Toxic Mist','Niebla tóxica'],sakura:['Falling Sakura','Sakura cayendo'],
-  stardust:['Stardust Phantom','Fantasma de polvo estelar'],glitch:['Glitch Noise','Ruido glitch'],
-  aurora:['Aurora Prism','Prisma aurora'],rift:['Void Rift','Grieta del vacío'],goldrain:['Golden Rain','Lluvia dorada'],
-  matrix:['Data Rain','Lluvia de datos'],butterfly:['Phantom Butterflies','Mariposas fantasma'],
-  orbit:['Orbit Satellites','Satélites orbitales'],inferno:['Hellfire','Fuego infernal'],
-  chrono:['Chrono Echo','Eco crono']},
- fxD:{classic:['Original muzzle flash and dash afterimages.','Fogata original y estelas de impulso.'],
-  neon:['Movement and dash leave a neon trail in your skin color; muzzle flash matches.','El movimiento y el impulso dejan una estela de neón del color de tu aspecto; el fogonazo combina.'],
-  arc:['Current wraps your cyberware as you move, sparking constantly.','La corriente envuelve tu implante al moverte, con chispas constantes.'],
-  ember:['Your frame sheds sparks and heat embers; orange muzzle flash.','Tu cuerpo desprende chispas y brasas; fogonazo naranja.'],
-  frost:['Ice crystals form underfoot; dashing trails shattered frost, muzzle glows ice-blue.','Se forman cristales de hielo bajo tus pies; el impulso deja escarcha rota y el fogonazo brilla azul hielo.'],
-  toxic:['Green toxic mist and bubbles seep from your frame; muzzle flash turns venom-green.','Niebla tóxica verde y burbujas salen de tu cuerpo; el fogonazo se tiñe de verde veneno.'],
-  sakura:['Petals scatter as you move; dashing becomes a petal storm, muzzle glows sakura pink.','Los pétalos se dispersan al moverte; el impulso es una tormenta de pétalos y el fogonazo brilla rosa sakura.'],
-  stardust:['Violet-white stardust orbits you and leaves phantoms; muzzle flickers nebula purple.','Polvo estelar violeta y blanco te orbita y deja fantasmas; el fogonazo parpadea púrpura nebulosa.'],
-  glitch:['Signal-glitch RGB tear afterimages and noise blocks; muzzle flashes magenta.','Estelas con desgarro RGB y bloques de ruido; el fogonazo parpadea magenta.'],
-  aurora:['A rainbow aurora streams behind you, cycling through the spectrum. Black-market exclusive.','Una aurora arcoíris fluye tras de ti, recorriendo todo el espectro. Exclusivo del mercado negro.'],
-  rift:['Space tears open around you — violet shards and rift rings. Black-market exclusive.','El espacio se desgarra a tu alrededor: fragmentos violetas y anillos de grieta. Exclusivo del mercado negro.'],
-  goldrain:['Golden stars and coin-light rain from your frame. Black-market exclusive.','Estrellas doradas y luz de monedas llueven de tu cuerpo. Exclusivo del mercado negro.'],
-  matrix:['Streams of green data glyphs pour off your frame as you move. Black-market exclusive.','Corrientes de glifos de datos verdes caen de tu cuerpo al moverte. Exclusivo del mercado negro.'],
-  butterfly:['A swarm of glowing phantom butterflies flutters in your wake. Black-market exclusive.','Un enjambre de mariposas fantasma brillantes revolotea tras de ti. Exclusivo del mercado negro.'],
-  orbit:['Miniature satellites circle your frame on a glowing orbit ring. Black-market exclusive.','Satélites en miniatura rodean tu cuerpo en un anillo orbital brillante. Exclusivo del mercado negro.'],
-  inferno:['Hellfire flames and smoke billow from your frame; muzzle burns white-hot. Black-market exclusive.','Llamas infernales y humo salen de tu cuerpo; el fogonazo arde al blanco vivo. Exclusivo del mercado negro.'],
-  chrono:['Golden clock rings, tick marks and time-echo afterimages trail you. Black-market exclusive.','Anillos de reloj dorados, marcas de segundos y ecos temporales te siguen. Exclusivo del mercado negro.']},
- map:{sector9:['Sector-9, Night City','Sector 9, Night City'],outlands:['Dust Outlands','Tierras de polvo'],
-  arctic:['Arctic Research Station','Estación de investigación ártica'],jungle:['Jungle Ruins','Ruinas de la jungla'],
-  foundry:['Magma Foundry','Fundición de magma'],orbital:['Orbital Deck','Cubierta orbital']},
- mapD:{sector9:['Rain-slick neon streets and corporate towers. The original hunting ground.','Calles de neón mojadas por la lluvia y torres corporativas. El coto de caza original.'],
-  outlands:['A rusted desert highway under a sandstorm sky. Long sight lines, scarce cover.','Una autopista desértica oxidada bajo un cielo de tormenta de arena. Líneas de visión largas, poca cobertura.'],
-  arctic:['A frozen research station in driving snow. Ice-blue light, tight lab blocks.','Una estación de investigación congelada bajo nieve intensa. Luz azul hielo y bloques de laboratorio cerrados.'],
-  jungle:['Overgrown temple ruins in spore-filled rain. Stone blocks break every sight line.','Ruinas de un templo cubiertas de vegetación bajo lluvia de esporas. Los bloques de piedra rompen cada línea de visión.'],
-  foundry:['A magma foundry of lava channels and ember rain. Fight between the furnaces.','Una fundición de magma con canales de lava y lluvia de brasas. Lucha entre los hornos.'],
-  orbital:['An orbital station deck above the Earth. Star-drift, violet hull plating, no sky.','La cubierta de una estación orbital sobre la Tierra. Deriva de estrellas, casco violeta, sin cielo.']},
- up:{dmg:['Firepower Amp','Amplificador de fuego'],rate:['Overclocked Fire Rate','Cadencia sobrecargada'],multi:['Multishot','Disparo múltiple'],
-  pierce:['Piercing Core','Núcleo perforante'],crit:['Weakpoint Calculus','Cálculo de punto débil'],velocity:['Accelerator Coil','Bobina aceleradora'],
-  ricochet:['Ricochet Protocol','Protocolo de rebote'],explosive:['Explosive Warhead','Ojiva explosiva'],burn:['Incendiary Rounds','Munición incendiaria'],
-  frost:['Cryo Rounds','Munición criogénica'],chainmod:['Arc Amplifier','Amplificador de arco'],knock:['Impact Rounds','Munición de impacto'],
-  vamp:['Nano Siphon','Sifón nano'],hack:['Hack Expansion','Expansión de hackeo'],slow:['Time Dilation','Dilatación temporal'],
-  dashmod:['Dash Module','Módulo de impulso'],hp:['Cyberware Reinforcement','Refuerzo de implante'],armor:['Composite Armor','Armadura compuesta'],
-  shield:['Energy Shield','Escudo de energía'],drone:['Combat Drone','Dron de combate'],orbital:['Orbital Blade','Cuchilla orbital'],
-  speed:['Servo Motors','Servomotores'],heal:['Emergency Repair','Reparación de emergencia']},
- upD:{dmg:['Main weapon damage +30%','Daño del arma principal +30%'],rate:['Main weapon fire rate +20%','Cadencia del arma principal +20%'],
-  multi:['+1 projectile per shot','+1 proyectil por disparo'],pierce:['Projectiles pierce +1 more enemy','Los proyectiles perforan +1 enemigo más'],
-  crit:['Crit chance +12% (crits deal 2× damage)','Probabilidad de crítico +12% (el crítico hace daño ×2)'],
-  velocity:['Projectile speed +25%, range +20%','Velocidad de proyectil +25%, alcance +20%'],
-  ricochet:['Hits bounce to another nearby enemy (stacks)','Los impactos rebotan a otro enemigo cercano (se acumula)'],
-  explosive:['Hits trigger a small explosion; stacking widens the radius','Los impactos provocan una pequeña explosión; acumular amplía el radio'],
-  burn:['Hits ignite enemies, burning for 3s','Los impactos prenden fuego a los enemigos durante 3 s'],
-  frost:['Hits slow enemies by 45% for 1.6s','Los impactos ralentizan a los enemigos un 45% durante 1,6 s'],
-  chainmod:['Lightning chains to +1 more enemy on hit','El rayo encadena +1 enemigo más al impactar'],
-  knock:['Knockback +70% — shove the pack away','Empuje +70%: aparta al grupo'],
-  vamp:['Hits restore a little integrity','Los impactos restauran un poco de integridad'],
-  hack:['EMP radius +25%, damage +60%, cooldown −20%','Radio del PEM +25%, daño +60%, enfriamiento −20%'],
-  slow:['Overdrive lasts +1s, cooldown −25%','La aceleración dura +1 s, enfriamiento −25%'],
-  dashmod:['Dash cooldown −30%, longer invincibility','Enfriamiento del impulso −30%, invencibilidad más larga'],
-  hp:['Max integrity +30 and restore 30','Integridad máxima +30 y restaura 30'],
-  armor:['Take −3 damage, regenerate +0.6/s','Recibes −3 de daño, regeneras +0,6/s'],
-  shield:['Shield capacity +30 (recharges after 4s out of combat)','Capacidad de escudo +30 (se recarga tras 4 s sin combatir)'],
-  speed:['Move speed +13%','Velocidad de movimiento +13%'],heal:['Restore 45 integrity now','Restaura 45 de integridad ahora']},
- mod:{nano:['Nano Repair Core','Núcleo de reparación nano'],plating:['Reactive Plating','Blindaje reactivo'],
-  overclock:['Overclock Chip','Chip de sobrecarga'],critarray:['Crit Calculus Array','Matriz de cálculo crítico'],
-  xpamp:['Sync Amplifier','Amplificador de sincronía'],shieldgen:['Shield Generator','Generador de escudo'],
-dmgamp:['Firepower Core','Núcleo de potencia'],vampcore:['Nano Siphon Core','Núcleo sifón nano'],
-hackcore:['Hack Overload Core','Núcleo de sobrecarga de hackeo'],chronocore:['Time Dilation Core','Núcleo de dilatación temporal'],
-dronecore:['Wingman Core','Núcleo de dron de apoyo'],orbitalcore:['Orbital Blade Core','Núcleo de cuchilla orbital'],
-piercecore:['Piercing Core','Núcleo perforante']},
- modD:{nano:['Permanent module: regenerate +1.2 integrity per second, every run.','Módulo permanente: regenera +1,2 de integridad por segundo en cada partida.'],
-  plating:['Permanent module: +30 max integrity and armor +4, every run.','Módulo permanente: +30 de integridad máxima y armadura +4 en cada partida.'],
-  overclock:['Permanent module: main weapon fire rate +15% and move speed +8%, every run.','Módulo permanente: cadencia del arma principal +15% y velocidad +8% en cada partida.'],
-  critarray:['Permanent module: crit chance +15%, every run.','Módulo permanente: probabilidad de crítico +15% en cada partida.'],
-  xpamp:['Permanent module: sync XP gain +30%, every run.','Módulo permanente: ganancia de XP de sincronía +30% en cada partida.'],
-  shieldgen:['Permanent module: start every run with a 45-point energy shield.','Módulo permanente: empieza cada partida con un escudo de energía de 45 puntos.'],
-dmgamp:['Permanent module: main weapon damage +18%, every run.','Módulo permanente: daño del arma principal +18% en cada partida.'],
-vampcore:['Permanent module: hits restore a little integrity, every run.','Módulo permanente: los impactos restauran un poco de integridad en cada partida.'],
-hackcore:['Permanent module: EMP radius +20%, damage +50%, cooldown −15%, every run.','Módulo permanente: radio del PEM +20%, daño +50%, enfriamiento −15% en cada partida.'],
-chronocore:['Permanent module: overdrive lasts +1s, overdrive and dash cooldowns −20%/−15%, every run.','Módulo permanente: la aceleración dura +1 s, enfriamientos de aceleración e impulso −20%/−15% en cada partida.'],
-dronecore:['Permanent module: start every run with one combat drone already deployed.','Módulo permanente: empieza cada partida con un dron de combate ya desplegado.'],
-orbitalcore:['Permanent module: start every run with one orbital blade already circling.','Módulo permanente: empieza cada partida con una cuchilla orbital ya girando.'],
-piercecore:['Permanent module: projectiles pierce +1 enemy and fly 15% faster, every run.','Módulo permanente: los proyectiles perforan +1 enemigo y vuelan un 15% más rápido en cada partida.']},
- mission:{kills:['Street Sweeper','Barredor callejero'],waves:['Wave Breaker','Rompeoleadas'],deepwave:['Into the Deep','Hacia lo profundo'],
-  hunter:['Hunter Killer','Cazador de cazadores'],hack:['Ghost in the Machine','Fantasma en la máquina'],dash:['Afterimage','Imagen residual'],
-  slow:['Time Thief','Ladrón del tiempo'],upgrades:['Full Arsenal','Arsenal completo'],combo:['Combo Protocol','Protocolo de combo'],
-  shards:['Sync Collector','Coleccionista de sincronía'],pickups:['Field Scavenger','Carroñero de campo'],score:['High Score Signal','Señal de récord'],
-  bountyKills:['Bounty: Extermination','Recompensa: exterminio'],bountyWaves:['Bounty: Hold the Line','Recompensa: mantén la línea'],
-  bountySkills:['Bounty: Skill Circuit','Recompensa: circuito de habilidades']},
- missionD:{kills:['Shatter {n} enemies in total','Destroza {n} enemigos en total'],
-  waves:['Clear {n} waves in total','Supera {n} oleadas en total'],
-  deepwave:['Reach wave {n} in a single run','Alcanza la oleada {n} en una sola partida'],
-  hunter:['Destroy {n} aerial hunters','Destruye {n} cazadores aéreos'],
-  hack:['Hack {n} enemies with the EMP','Hackea {n} enemigos con el PEM'],
-  dash:['Dash {n} times','Usa el impulso {n} veces'],
-  slow:['Trigger neural overdrive {n} times','Activa la aceleración neuronal {n} veces'],
-  upgrades:['Pick {n} upgrades in total','Elige {n} mejoras en total'],
-  combo:['Reach a ×{n} combo','Alcanza un combo ×{n}'],
-  shards:['Collect {n} sync shards','Recoge {n} fragmentos de sincronía'],
-  pickups:['Collect {n} field pickups','Recoge {n} objetos de campo'],
-  score:['Score {n} points in a single run','Consigue {n} puntos en una sola partida'],
-  bountyKills:['Shatter {n} more enemies','Destroza {n} enemigos más'],
-  bountyWaves:['Clear {n} more waves','Supera {n} oleadas más'],
-  bountySkills:['Use dash / hack / overdrive {n} more times','Usa impulso / hackeo / aceleración {n} veces más']},
- track:{neon:['Neon Pulse','Pulso de neón'],dust:['Desert Highway','Autopista del desierto'],
-  arctic:['Arctic Signal','Señal ártica'],jungle:['Jungle Ruins','Ruinas de la jungla'],
-  foundry:['Foundry Heartbeat','Latido de la fundición'],orbital:['Orbital Drift','Deriva orbital'],
-  hunter:['Hunter Alarm','Alarma del cazador']}
+ wpn:{rifle:['Pulse Rifle','Rifle de pulsos', 'パルスライフル'],smg:['Neon SMG','Subfusil de neón', 'ネオンSMG'],shotgun:['Breacher Shotgun','Escopeta de asalto', 'ブリーチャー・ショットガン'],
+  rail:['Railgun','Cañón de riel', 'レールガン'],plasma:['Plasma Cannon','Cañón de plasma', 'プラズマキャノン'],arc:['Arc Gun','Pistola de arco', 'アークガン'],
+  missile:['Homing Missiles','Misiles teledirigidos', '追尾ミサイル'],minigun:['Minigun','Minigun', 'ミニガン'],
+  cryo:['Cryo Sprayer','Rociador criogénico', 'クライオ噴霧器'],tempest:['Tempest Coil','Bobina de tormenta', 'テンペストコイル'],
+  swarm:['Swarm Launcher','Lanzador de enjambre', 'スウォームランチャー'],void:['Void Singularity','Singularidad del vacío', '虚空の特異点'],
+  sawblade:['Sawblade Launcher','Lanzador de sierras', '鋸刃ランチャー'],sunlance:['Corona Lance','Lanza de la corona', 'コロナランス'],
+  cluster:['Cluster Mortar','Mortero de racimo', 'クラスターモーター'],specter:['Specter Piercer','Perforador espectral', 'スペクター貫通弾'],
+  judgement:['Judgement Cannon','Cañón del juicio', '審判キャノン'],
+prism:['Prism Projector','Proyector prisma', 'プリズム投射機'],crescent:['Blood-Moon Katana','Katana de luna de sangre', '血月刀'],
+starcore:['Nebula Starcore','Núcleo estelar de nebulosa', '星雲スターコア'],siege:['Siege Cannon','Cañón de asedio', '攻城キャノン'],
+spray:['Neon Spray Cannon','Cañón de aerosol neón', 'ネオンスプレーキャノン'],horus:['Eye of Horus','Ojo de Horus', 'ホルスの眼'],
+dragonbreath:['Dragon Breath','Aliento de dragón', 'ドラゴンブレス'],feather:['Seraph Feathers','Plumas de serafín', '熾天使の羽']},
+ wpnD:{rifle:['Balanced, reliable street firepower with solid range and fire rate.','Potencia callejera equilibrada y fiable, con buen alcance y cadencia.', 'バランスの取れた信頼性の高いストリート火力。射程と射速も良好。'],
+  smg:['A rain of bullets. Point-blank suppression nothing can withstand.','Una lluvia de balas. Supresión a quemarropa que nada puede resistir.', '弾丸の雨。至近距離の制圧射撃に耐えられるものはない。'],
+  shotgun:['Six pellets per shot — turns endoskeletons into scrap up close.','Seis perdigones por disparo: convierte endoesqueletos en chatarra de cerca.', '1発6ペレット——至近距離で骨格をスクラップに変える。'],
+  rail:['A hypersonic slug that pierces the whole battle line, clearing a path in one shot.','Un proyectil hipersónico que perfora toda la línea de batalla y abre un camino de un disparo.', '戦線全体を貫く極超音速弾。一射で道を切り開く。'],
+  plasma:['Slow but deadly plasma orbs that explode on impact.','Orbes de plasma lentos pero letales que explotan al impactar.', '遅いが致命的なプラズマ球。着弾で爆発する。'],
+  arc:['Current leaps between enemies — the denser the pack, the better it arcs.','La corriente salta entre enemigos: cuanto más denso el grupo, mejor salta.', '電流が敵の間を跳ぶ——群れが密集するほどよく連鎖する。'],
+  missile:['Micro-missiles track their targets and finish with a blast.','Micromisiles que persiguen a sus objetivos y terminan con una explosión.', 'マイクロミサイルが標的を追尾し、爆発で仕留める。'],
+  minigun:['Sustained fire spins it faster and faster; at full speed nothing dares approach.','El fuego sostenido lo acelera cada vez más; a plena velocidad nada se atreve a acercarse.', '撃ち続けるほど回転が加速し、最高速では何も近づけない。'],
+  cryo:['A cone of liquid nitrogen that freezes the pack solid and slows everything it touches. Black-market exclusive.','Un cono de nitrógeno líquido que congela al grupo y ralentiza todo lo que toca. Exclusivo del mercado negro.', '液体窒素のコーンが群れを凍らせ、触れたすべてを減速させる。ブラックマーケット限定。'],
+  tempest:['A storm coil whose lightning chains through six targets at once. Black-market exclusive.','Una bobina de tormenta cuyo rayo encadena seis objetivos a la vez. Exclusivo del mercado negro.', '嵐のコイル。稲妻が同時に6つの標的へ連鎖する。ブラックマーケット限定。'],
+  swarm:['Launches three homing micro-missiles per volley — a hunting swarm. Black-market exclusive.','Lanza tres micromisiles teledirigidos por salva: un enjambre cazador. Exclusivo del mercado negro.', '1斉射で追尾マイクロミサイル3発——狩りの群れ。ブラックマーケット限定。'],
+  void:['Fires a miniature black hole that drags enemies in, then implodes. Black-market exclusive.','Dispara un agujero negro en miniatura que arrastra a los enemigos y luego implosiona. Exclusivo del mercado negro.', '敵を引き寄せて内破する小型ブラックホールを放つ。ブラックマーケット限定。'],
+  sawblade:['Spinning saw discs pierce one enemy, then ricochet into the next two. Black-market exclusive.','Discos de sierra giratorios que perforan a un enemigo y rebotan a los dos siguientes. Exclusivo del mercado negro.', '回転鋸ディスクが敵1体を貫通し、次の2体へ跳弾する。ブラックマーケット限定。'],
+  sunlance:['A lance of compressed corona fire that pierces the line and sets everything it touches ablaze. Black-market exclusive.','Una lanza de fuego de corona comprimido que perfora la línea y prende todo lo que toca. Exclusivo del mercado negro.', '圧縮されたコロナの炎の槍。戦線を貫き、触れたすべてを燃やす。ブラックマーケット限定。'],
+  cluster:['A heavy shell that bursts into six bomblets on impact, carpeting the pack. Black-market exclusive.','Un proyectil pesado que estalla en seis bombas al impactar y cubre al grupo. Exclusivo del mercado negro.', '着弾で6つの子弾に分裂し群れを覆う重砲弾。ブラックマーケット限定。'],
+  specter:['Ghost rounds curve after their targets and pass through two bodies. Black-market exclusive.','Proyectiles fantasma que giran tras sus objetivos y atraviesan dos cuerpos. Exclusivo del mercado negro.', '標的を追って曲がり、2体の身体を通り抜けるゴースト弾。ブラックマーケット限定。'],
+  judgement:['An orbital judgement round: pierces everything and detonates as it goes. Black-market exclusive.','Un proyectil de juicio orbital: lo perfora todo y detona a su paso. Exclusivo del mercado negro.', '軌道審判弾：すべてを貫通しながら爆発する。ブラックマーケット限定。'],
+prism:['Holo Phantom signature weapon: fires three piercing prism shards in a fan.','Arma exclusiva del Fantasma holográfico: dispara tres fragmentos de prisma perforantes en abanico.', '全息幻影の専用武器：貫通するプリズム片3つを扇状に放つ。'],
+crescent:['Blood Moon Ronin signature weapon: crescent slash waves that pierce the whole pack.','Arma exclusiva del Ronin de la luna de sangre: ondas cortantes en creciente que perforan todo el grupo.', '血月武士の専用武器：群れ全体を貫く三日月斬撃波。'],
+starcore:['Nebula Sovereign signature weapon: twin homing star orbs that burst on impact.','Arma exclusiva del Soberano de la nebulosa: dos orbes estelares teledirigidos que estallan al impactar.', '星雲帝王の専用武器：着弾で爆発する追尾星球2つ。'],
+siege:['Heavy Mech signature weapon: a siege shell with a huge blast and knockback.','Arma exclusiva del Mecha pesado: un proyectil de asedio con gran explosión y empuje.', '重装機甲の専用武器：巨大な爆発と吹き飛ばしを持つ攻城弾。'],
+spray:['Street Graffiti signature weapon: a cone of neon paint that shreds up close.','Arma exclusiva del Grafiti callejero: un cono de pintura neón que destroza de cerca.', '街頭塗鴉の専用武器：至近距離を切り裂くネオン塗料のコーン。'],
+horus:['Pharaoh Authority signature weapon: the Eye of Horus hunts targets and pierces through.','Arma exclusiva de la Autoridad del faraón: el Ojo de Horus caza objetivos y los perfora.', '法老王権の専用武器：ホルスの眼が標的を狩り貫通する。'],
+dragonbreath:['Dragonscale Armor signature weapon: emerald dragon fire that sets the pack ablaze.','Arma exclusiva de la Armadura de escamas de dragón: fuego esmeralda que prende al grupo.', '龍鱗戦甲の専用武器：群れを燃やす翠の龍炎。'],
+feather:['Seraphim signature weapon: four homing light-feathers that pierce their targets.','Arma exclusiva del Serafín: cuatro plumas de luz teledirigidas que perforan a sus objetivos.', '熾天使の専用武器：標的を貫通する追尾光羽4枚。']},
+ skin:{night:['Night City Yellow','Amarillo Night City', 'ナイトシティ・イエロー'],ghost:['Ghost Cyan','Cian fantasma', 'ゴーストシアン'],crimson:['Crimson Hunter','Cazador carmesí', '緋紅ハンター'],
+  violet:['Violet Hacker','Hacker violeta', '紫電ハッカー'],mono:['Terminator Silver','Plata Terminator', 'ターミネーター・シルバー'],toxic:['Toxic Erosion','Erosión tóxica', '毒液侵蝕'],
+  frost:['Arctic Icefield','Campo de hielo ártico', '極地氷原'],magma:['Magma Core','Núcleo de magma', '熔火コア'],sakura:['Sakura Cyberware','Implante sakura', '桜サイバーウェア'],
+  abyss:['Abyss Hunter','Cazador del abismo', '深海ハンター'],gold:['Golden Emperor','Emperador dorado', '黄金帝王'],void:['Void Walker','Caminante del vacío', '虚空の旅人'],
+  holo:['Holo Phantom','Fantasma holográfico', '全息幻影'],bloodmoon:['Blood Moon Ronin','Ronin de la luna de sangre', '血月武士'],nebula:['Nebula Sovereign','Soberano de la nebulosa', '星雲帝王'],
+  mech:['Heavy Mech','Mecha pesado', '重装機甲'],graffiti:['Street Graffiti','Grafiti callejero', '街頭塗鴉'],pharaoh:['Pharaoh Authority','Autoridad del faraón', '法老王権'],
+  dragon:['Dragonscale Armor','Armadura de escamas de dragón', '龍鱗戦甲'],seraph:['Seraphim','Serafín', '熾天使']},
+ fx:{classic:['Classic','Clásico', 'クラシック'],neon:['Neon Trail','Estela de neón', 'ネオン軌跡'],arc:['Arc Echo','Eco de arco', '電弧残響'],ember:['Embers','Brasas', '残り火'],
+  frost:['Frost Trail','Estela de escarcha', '氷霜軌跡'],toxic:['Toxic Mist','Niebla tóxica', '毒霧侵蝕'],sakura:['Falling Sakura','Sakura cayendo', '桜吹雪'],
+  stardust:['Stardust Phantom','Fantasma de polvo estelar', '星塵幻影'],glitch:['Glitch Noise','Ruido glitch', 'グリッチノイズ'],
+  aurora:['Aurora Prism','Prisma aurora', '虹彩オーロラ'],rift:['Void Rift','Grieta del vacío', '虚空の裂け目'],goldrain:['Golden Rain','Lluvia dorada', '黄金の雨'],
+  matrix:['Data Rain','Lluvia de datos', 'データレイン'],butterfly:['Phantom Butterflies','Mariposas fantasma', '幻影の蝶'],
+  orbit:['Orbit Satellites','Satélites orbitales', '軌道衛星'],inferno:['Hellfire','Fuego infernal', '地獄の炎'],
+  chrono:['Chrono Echo','Eco crono', 'クロノ残響']},
+ fxD:{classic:['Original muzzle flash and dash afterimages.','Fogata original y estelas de impulso.', 'オリジナルのマズルフラッシュとダッシュ残像。'],
+  neon:['Movement and dash leave a neon trail in your skin color; muzzle flash matches.','El movimiento y el impulso dejan una estela de neón del color de tu aspecto; el fogonazo combina.', '移動とダッシュがスキン色のネオン軌跡を残し、マズルフラッシュも同色に染まる。'],
+  arc:['Current wraps your cyberware as you move, sparking constantly.','La corriente envuelve tu implante al moverte, con chispas constantes.', '移動中、電流がサイバーウェアを包み火花を散らし続ける。'],
+  ember:['Your frame sheds sparks and heat embers; orange muzzle flash.','Tu cuerpo desprende chispas y brasas; fogonazo naranja.', '機体から火花と熱の残り火が散り、マズルは橙色に光る。'],
+  frost:['Ice crystals form underfoot; dashing trails shattered frost, muzzle glows ice-blue.','Se forman cristales de hielo bajo tus pies; el impulso deja escarcha rota y el fogonazo brilla azul hielo.', '足元に氷の結晶が凝結し、ダッシュは砕けた霜を曳き、マズルは氷青に光る。'],
+  toxic:['Green toxic mist and bubbles seep from your frame; muzzle flash turns venom-green.','Niebla tóxica verde y burbujas salen de tu cuerpo; el fogonazo se tiñe de verde veneno.', '緑の毒霧と泡が機体から滲み、マズルフラッシュは毒液色に染まる。'],
+  sakura:['Petals scatter as you move; dashing becomes a petal storm, muzzle glows sakura pink.','Los pétalos se dispersan al moverte; el impulso es una tormenta de pétalos y el fogonazo brilla rosa sakura.', '移動で桜の花びらが舞い、ダッシュは花吹雪に、マズルは桜色に光る。'],
+  stardust:['Violet-white stardust orbits you and leaves phantoms; muzzle flickers nebula purple.','Polvo estelar violeta y blanco te orbita y deja fantasmas; el fogonazo parpadea púrpura nebulosa.', '紫白の星塵が周囲を巡って幻影を残し、マズルは星雲紫に明滅する。'],
+  glitch:['Signal-glitch RGB tear afterimages and noise blocks; muzzle flashes magenta.','Estelas con desgarro RGB y bloques de ruido; el fogonazo parpadea magenta.', '信号グリッチのRGB引き裂き残像とノイズブロック。マズルはマゼンタに閃く。'],
+  aurora:['A rainbow aurora streams behind you, cycling through the spectrum. Black-market exclusive.','Una aurora arcoíris fluye tras de ti, recorriendo todo el espectro. Exclusivo del mercado negro.', '虹色のオーロラが背後に流れ、色相が循環し続ける。ブラックマーケット限定。'],
+  rift:['Space tears open around you — violet shards and rift rings. Black-market exclusive.','El espacio se desgarra a tu alrededor: fragmentos violetas y anillos de grieta. Exclusivo del mercado negro.', '周囲の空間が引き裂かれる——紫の破片と裂け目の環。ブラックマーケット限定。'],
+  goldrain:['Golden stars and coin-light rain from your frame. Black-market exclusive.','Estrellas doradas y luz de monedas llueven de tu cuerpo. Exclusivo del mercado negro.', '黄金の星とコインの光が機体から降り注ぐ。ブラックマーケット限定。'],
+  matrix:['Streams of green data glyphs pour off your frame as you move. Black-market exclusive.','Corrientes de glifos de datos verdes caen de tu cuerpo al moverte. Exclusivo del mercado negro.', '緑のデータグリフの奔流が移動中に機体から流れ落ちる。ブラックマーケット限定。'],
+  butterfly:['A swarm of glowing phantom butterflies flutters in your wake. Black-market exclusive.','Un enjambre de mariposas fantasma brillantes revolotea tras de ti. Exclusivo del mercado negro.', '光る幻影の蝶の群れが軌跡に舞う。ブラックマーケット限定。'],
+  orbit:['Miniature satellites circle your frame on a glowing orbit ring. Black-market exclusive.','Satélites en miniatura rodean tu cuerpo en un anillo orbital brillante. Exclusivo del mercado negro.', '小型衛星が光る軌道環の上で機体を周回する。ブラックマーケット限定。'],
+  inferno:['Hellfire flames and smoke billow from your frame; muzzle burns white-hot. Black-market exclusive.','Llamas infernales y humo salen de tu cuerpo; el fogonazo arde al blanco vivo. Exclusivo del mercado negro.', '地獄の炎と煙が機体から噴き上がり、マズルは白熱する。ブラックマーケット限定。'],
+  chrono:['Golden clock rings, tick marks and time-echo afterimages trail you. Black-market exclusive.','Anillos de reloj dorados, marcas de segundos y ecos temporales te siguen. Exclusivo del mercado negro.', '黄金の時計環、秒針の刻みと時間残像が後を曳く。ブラックマーケット限定。']},
+ map:{sector9:['Sector-9, Night City','Sector 9, Night City', 'ナイトシティ第九区'],outlands:['Dust Outlands','Tierras de polvo', '塵の荒野'],
+  arctic:['Arctic Research Station','Estación de investigación ártica', '極地研究所'],jungle:['Jungle Ruins','Ruinas de la jungla', '密林遺跡'],
+  foundry:['Magma Foundry','Fundición de magma', '熔火鋳造所'],orbital:['Orbital Deck','Cubierta orbital', '軌道デッキ']},
+ mapD:{sector9:['Rain-slick neon streets and corporate towers. The original hunting ground.','Calles de neón mojadas por la lluvia y torres corporativas. El coto de caza original.', '雨に濡れたネオンの街路と企業タワー。原初の狩場。'],
+  outlands:['A rusted desert highway under a sandstorm sky. Long sight lines, scarce cover.','Una autopista desértica oxidada bajo un cielo de tormenta de arena. Líneas de visión largas, poca cobertura.', '砂嵐の空の下の錆びた砂漠ハイウェイ。見通しは長く、遮蔽は少ない。'],
+  arctic:['A frozen research station in driving snow. Ice-blue light, tight lab blocks.','Una estación de investigación congelada bajo nieve intensa. Luz azul hielo y bloques de laboratorio cerrados.', '吹雪の中の凍った研究所。氷青の光と密集した実験棟。'],
+  jungle:['Overgrown temple ruins in spore-filled rain. Stone blocks break every sight line.','Ruinas de un templo cubiertas de vegetación bajo lluvia de esporas. Los bloques de piedra rompen cada línea de visión.', '胞子の雨に覆われた苔むす神殿遺跡。石の塊があらゆる射線を断つ。'],
+  foundry:['A magma foundry of lava channels and ember rain. Fight between the furnaces.','Una fundición de magma con canales de lava y lluvia de brasas. Lucha entre los hornos.', '溶岩水路と残り火の雨の熔火鋳造所。炉の間で戦え。'],
+  orbital:['An orbital station deck above the Earth. Star-drift, violet hull plating, no sky.','La cubierta de una estación orbital sobre la Tierra. Deriva de estrellas, casco violeta, sin cielo.', '地球上空の軌道ステーションのデッキ。漂う星、紫の船体、空はない。']},
+ up:{dmg:['Firepower Amp','Amplificador de fuego', '火力アンプ'],rate:['Overclocked Fire Rate','Cadencia sobrecargada', '射速オーバークロック'],multi:['Multishot','Disparo múltiple', 'マルチショット'],
+  pierce:['Piercing Core','Núcleo perforante', '貫通コア'],crit:['Weakpoint Calculus','Cálculo de punto débil', '弱点演算'],velocity:['Accelerator Coil','Bobina aceleradora', '加速コイル'],
+  ricochet:['Ricochet Protocol','Protocolo de rebote', '跳弾プロトコル'],wallbounce:['Wall-Bounce Module','Módulo de rebote en muros', '壁跳弾モジュール'],
+  explosive:['Explosive Warhead','Ojiva explosiva', '爆発弾頭'],burn:['Incendiary Rounds','Munición incendiaria', '焼夷弾'],
+  frost:['Cryo Rounds','Munición criogénica', 'クライオ弾'],chainmod:['Arc Amplifier','Amplificador de arco', '電弧アンプ'],knock:['Impact Rounds','Munición de impacto', '衝撃弾'],
+  vamp:['Nano Siphon','Sifón nano', 'ナノサイフォン'],hack:['Hack Expansion','Expansión de hackeo', 'ハック拡張'],slow:['Time Dilation','Dilatación temporal', '時間膨張'],
+  dashmod:['Dash Module','Módulo de impulso', 'ダッシュモジュール'],hp:['Cyberware Reinforcement','Refuerzo de implante', 'サイバーウェア強化'],armor:['Composite Armor','Armadura compuesta', '複合装甲'],
+  shield:['Energy Shield','Escudo de energía', 'エネルギーシールド'],drone:['Combat Drone','Dron de combate', '戦闘ドローン'],orbital:['Orbital Blade','Cuchilla orbital', '軌道ブレード'],
+  speed:['Servo Motors','Servomotores', 'サーボモーター'],heal:['Emergency Repair','Reparación de emergencia', '緊急修理']},
+ upD:{dmg:['Main weapon damage +30%','Daño del arma principal +30%', 'メイン武器ダメージ +30%'],rate:['Main weapon fire rate +20%','Cadencia del arma principal +20%', 'メイン武器射速 +20%'],
+  multi:['+1 projectile per shot','+1 proyectil por disparo', '1射撃あたり弾丸 +1'],pierce:['Projectiles pierce +1 more enemy','Los proyectiles perforan +1 enemigo más', '弾丸がさらに敵1体を貫通'],
+  crit:['Crit chance +12% (crits deal 2× damage)','Probabilidad de crítico +12% (el crítico hace daño ×2)', 'クリティカル率 +12%（クリティカルはダメージ2倍）'],
+  velocity:['Projectile speed +25%, range +20%','Velocidad de proyectil +25%, alcance +20%', '弾速 +25%、射程 +20%'],
+  ricochet:['Hits bounce to another nearby enemy (stacks)','Los impactos rebotan a otro enemigo cercano (se acumula)', '命中が近くの別の敵へ跳弾（累積）'],
+  wallbounce:['Projectiles bounce off walls and the arena border +2 more times in a row (stacks, max 8 bounces; −8% damage per bounce)','Los proyectiles rebotan en muros y el borde de la arena +2 veces seguidas más (se acumula, máximo 8 rebotes; −8% de daño por rebote)', '弾丸が壁とアリーナ境界でさらに連続2回跳弾（累積、最大8回跳弾；跳弾ごとにダメージ −8%）'],
+  explosive:['Hits trigger a small explosion; stacking widens the radius','Los impactos provocan una pequeña explosión; acumular amplía el radio', '命中で小爆発が発生。累積で半径拡大'],
+  burn:['Hits ignite enemies, burning for 3s','Los impactos prenden fuego a los enemigos durante 3 s', '命中で敵に着火し3秒燃焼'],
+  frost:['Hits slow enemies by 45% for 1.6s','Los impactos ralentizan a los enemigos un 45% durante 1,6 s', '命中で敵を45%減速（1.6秒）'],
+  chainmod:['Lightning chains to +1 more enemy on hit','El rayo encadena +1 enemigo más al impactar', '命中時、稲妻がさらに敵1体へ連鎖'],
+  knock:['Knockback +70% — shove the pack away','Empuje +70%: aparta al grupo', '吹き飛ばし +70%——群れを押し退けろ'],
+  vamp:['Hits restore a little integrity','Los impactos restauran un poco de integridad', '命中で完全性を少し回復'],
+  hack:['EMP radius +25%, damage +60%, cooldown −20%','Radio del PEM +25%, daño +60%, enfriamiento −20%', 'EMP半径 +25%、ダメージ +60%、クールダウン −20%'],
+  slow:['Overdrive lasts +1s, cooldown −25%','La aceleración dura +1 s, enfriamiento −25%', 'ニューラル加速の持続 +1秒、クールダウン −25%'],
+  dashmod:['Dash cooldown −30%, longer invincibility','Enfriamiento del impulso −30%, invencibilidad más larga', 'ダッシュのクールダウン −30%、無敵時間延長'],
+  hp:['Max integrity +30 and restore 30','Integridad máxima +30 y restaura 30', '最大完全性 +30、30回復'],
+  armor:['Take −3 damage, regenerate +0.6/s','Recibes −3 de daño, regeneras +0,6/s', '被ダメージ −3、毎秒 +0.6 回復'],
+  shield:['Shield capacity +30 (recharges after 4s out of combat)','Capacidad de escudo +30 (se recarga tras 4 s sin combatir)', 'シールド容量 +30（非戦闘4秒で再充電）'],
+  speed:['Move speed +13%','Velocidad de movimiento +13%', '移動速度 +13%'],heal:['Restore 45 integrity now','Restaura 45 de integridad ahora', '完全性を今すぐ45回復']},
+ mod:{nano:['Nano Repair Core','Núcleo de reparación nano', 'ナノ修理コア'],plating:['Reactive Plating','Blindaje reactivo', '反応装甲'],
+  overclock:['Overclock Chip','Chip de sobrecarga', 'オーバークロックチップ'],critarray:['Crit Calculus Array','Matriz de cálculo crítico', 'クリティカル演算アレイ'],
+  xpamp:['Sync Amplifier','Amplificador de sincronía', '同期アンプ'],shieldgen:['Shield Generator','Generador de escudo', 'シールド発生器'],
+dmgamp:['Firepower Core','Núcleo de potencia', '火力コア'],vampcore:['Nano Siphon Core','Núcleo sifón nano', 'ナノサイフォンコア'],
+hackcore:['Hack Overload Core','Núcleo de sobrecarga de hackeo', 'ハック過負荷コア'],chronocore:['Time Dilation Core','Núcleo de dilatación temporal', '時間膨張コア'],
+dronecore:['Wingman Core','Núcleo de dron de apoyo', '僚機コア'],orbitalcore:['Orbital Blade Core','Núcleo de cuchilla orbital', '軌道ブレードコア'],
+piercecore:['Piercing Core','Núcleo perforante', '貫通コア'],wallbounce:['Wall-Bounce Core','Núcleo de rebote en muros', '壁跳弾コア']},
+ modD:{nano:['Permanent module: regenerate +1.2 integrity per second, every run.','Módulo permanente: regenera +1,2 de integridad por segundo en cada partida.', '永続モジュール：毎ラン、完全性を毎秒 +1.2 回復。'],
+  plating:['Permanent module: +30 max integrity and armor +4, every run.','Módulo permanente: +30 de integridad máxima y armadura +4 en cada partida.', '永続モジュール：毎ラン、最大完全性 +30、装甲 +4。'],
+  overclock:['Permanent module: main weapon fire rate +15% and move speed +8%, every run.','Módulo permanente: cadencia del arma principal +15% y velocidad +8% en cada partida.', '永続モジュール：毎ラン、メイン武器射速 +15%、移動速度 +8%。'],
+  critarray:['Permanent module: crit chance +15%, every run.','Módulo permanente: probabilidad de crítico +15% en cada partida.', '永続モジュール：毎ラン、クリティカル率 +15%。'],
+  xpamp:['Permanent module: sync XP gain +30%, every run.','Módulo permanente: ganancia de XP de sincronía +30% en cada partida.', '永続モジュール：毎ラン、同期経験値獲得 +30%。'],
+  shieldgen:['Permanent module: start every run with a 45-point energy shield.','Módulo permanente: empieza cada partida con un escudo de energía de 45 puntos.', '永続モジュール：毎ラン、45ポイントのエネルギーシールドで開始。'],
+dmgamp:['Permanent module: main weapon damage +18%, every run.','Módulo permanente: daño del arma principal +18% en cada partida.', '永続モジュール：毎ラン、メイン武器ダメージ +18%。'],
+vampcore:['Permanent module: hits restore a little integrity, every run.','Módulo permanente: los impactos restauran un poco de integridad en cada partida.', '永続モジュール：毎ラン、命中で完全性を少し回復。'],
+hackcore:['Permanent module: EMP radius +20%, damage +50%, cooldown −15%, every run.','Módulo permanente: radio del PEM +20%, daño +50%, enfriamiento −15% en cada partida.', '永続モジュール：毎ラン、EMP半径 +20%、ダメージ +50%、クールダウン −15%。'],
+chronocore:['Permanent module: overdrive lasts +1s, overdrive and dash cooldowns −20%/−15%, every run.','Módulo permanente: la aceleración dura +1 s, enfriamientos de aceleración e impulso −20%/−15% en cada partida.', '永続モジュール：毎ラン、ニューラル加速持続 +1秒、加速／ダッシュのクールダウン −20%／−15%。'],
+dronecore:['Permanent module: start every run with one combat drone already deployed.','Módulo permanente: empieza cada partida con un dron de combate ya desplegado.', '永続モジュール：毎ラン、戦闘ドローン1機を展開済みで開始。'],
+orbitalcore:['Permanent module: start every run with one orbital blade already circling.','Módulo permanente: empieza cada partida con una cuchilla orbital ya girando.', '永続モジュール：毎ラン、軌道ブレード1枚を周回済みで開始。'],
+piercecore:['Permanent module: projectiles pierce +1 enemy and fly 15% faster, every run.','Módulo permanente: los proyectiles perforan +1 enemigo y vuelan un 15% más rápido en cada partida.', '永続モジュール：毎ラン、弾丸が敵1体を貫通し、15%速く飛ぶ。'],
+wallbounce:['Permanent module: main-weapon projectiles bounce off walls and the arena border up to 3 times in a row, every run (stacks with the level-up module, max 8 bounces; −8% damage per bounce).','Módulo permanente: los proyectiles del arma principal rebotan en muros y el borde de la arena hasta 3 veces seguidas en cada partida (se acumula con el módulo de subida de nivel, máximo 8 rebotes; −8% de daño por rebote).', '永続モジュール：毎ラン、メイン武器の弾丸が壁とアリーナ境界で最大3回連続跳弾（レベルアップモジュールと累積、最大8回；跳弾ごとにダメージ −8%）。']},
+ mission:{kills:['Street Sweeper','Barredor callejero', 'ストリートスイーパー'],waves:['Wave Breaker','Rompeoleadas', 'ウェーブブレイカー'],deepwave:['Into the Deep','Hacia lo profundo', '深部へ'],
+  hunter:['Hunter Killer','Cazador de cazadores', 'ハンターキラー'],hack:['Ghost in the Machine','Fantasma en la máquina', 'マシンの中のゴースト'],dash:['Afterimage','Imagen residual', '残像'],
+  slow:['Time Thief','Ladrón del tiempo', '時間泥棒'],upgrades:['Full Arsenal','Arsenal completo', 'フルアーセナル'],combo:['Combo Protocol','Protocolo de combo', 'コンボプロトコル'],
+  shards:['Sync Collector','Coleccionista de sincronía', '同期コレクター'],pickups:['Field Scavenger','Carroñero de campo', 'フィールドスカベンジャー'],score:['High Score Signal','Señal de récord', 'ハイスコア信号'],
+  bountyKills:['Bounty: Extermination','Recompensa: exterminio', '賞金：殲滅'],bountyWaves:['Bounty: Hold the Line','Recompensa: mantén la línea', '賞金：戦線維持'],
+  bountySkills:['Bounty: Skill Circuit','Recompensa: circuito de habilidades', '賞金：スキル回路']},
+ missionD:{kills:['Shatter {n} enemies in total','Destroza {n} enemigos en total', '敵を累計 {n} 体撃破'],
+  waves:['Clear {n} waves in total','Supera {n} oleadas en total', 'ウェーブを累計 {n} 回制圧'],
+  deepwave:['Reach wave {n} in a single run','Alcanza la oleada {n} en una sola partida', '1ランで第{n}ウェーブに到達'],
+  hunter:['Destroy {n} aerial hunters','Destruye {n} cazadores aéreos', '空中ハンターを {n} 体破壊'],
+  hack:['Hack {n} enemies with the EMP','Hackea {n} enemigos con el PEM', 'EMPで敵 {n} 体をハック'],
+  dash:['Dash {n} times','Usa el impulso {n} veces', 'ダッシュ {n} 回'],
+  slow:['Trigger neural overdrive {n} times','Activa la aceleración neuronal {n} veces', 'ニューラル加速を {n} 回発動'],
+  upgrades:['Pick {n} upgrades in total','Elige {n} mejoras en total', '強化を累計 {n} 回選択'],
+  combo:['Reach a ×{n} combo','Alcanza un combo ×{n}', '×{n} コンボに到達'],
+  shards:['Collect {n} sync shards','Recoge {n} fragmentos de sincronía', '同期シャードを {n} 個回収'],
+  pickups:['Collect {n} field pickups','Recoge {n} objetos de campo', 'フィールドアイテムを {n} 個回収'],
+  score:['Score {n} points in a single run','Consigue {n} puntos en una sola partida', '1ランで {n} ポイント獲得'],
+  bountyKills:['Shatter {n} more enemies','Destroza {n} enemigos más', '敵をさらに {n} 体撃破'],
+  bountyWaves:['Clear {n} more waves','Supera {n} oleadas más', 'ウェーブをさらに {n} 回制圧'],
+  bountySkills:['Use dash / hack / overdrive {n} more times','Usa impulso / hackeo / aceleración {n} veces más', 'ダッシュ／ハック／加速をさらに {n} 回使用']},
+ track:{neon:['Neon Pulse','Pulso de neón', 'ネオンパルス'],dust:['Desert Highway','Autopista del desierto', '砂漠ハイウェイ'],
+  arctic:['Arctic Signal','Señal ártica', '極地信号'],jungle:['Jungle Ruins','Ruinas de la jungla', '密林遺跡'],
+  foundry:['Foundry Heartbeat','Latido de la fundición', '鋳造所の鼓動'],orbital:['Orbital Drift','Deriva orbital', '軌道ドリフト'],
+  hunter:['Hunter Alarm','Alarma del cazador', 'ハンター警報']}
 };
 function pickName(group,id,zh){
   if(lang==='zh')return zh;
   var e=NAME_I18N[group]&&NAME_I18N[group][id];
-  return e?e[lang==='en'?0:1]:zh;
+  return e?(e[lang==='en'?0:lang==='es'?1:2]||zh):zh;
 }
 function wpnName(id){return pickName('wpn',id,WEAPONS[id].name);}
 function wpnDesc(id){return pickName('wpnD',id,WEAPONS[id].desc);}
@@ -1829,41 +1934,41 @@ var curSkin=SKINS[0],curFx=FX_STYLES[0];
 /* ---------- 黑市皮膚專屬套裝：每款綁定獨一無二的武器與技能特效（衝刺／EMP／神經加速） ---------- */
 var SIG={
  holo:{wpn:'prism',c1:'#7df9ff',c2:'#ff2e88',tint:'125,249,255',dashKind:'glitch',empKind:'glitch',slowKind:'tick',
-  dash:['RGB 撕裂殘影','RGB Tear Afterimage','Estela de desgarro RGB'],
-  emp:['全息掃描脈衝','Holo Scan Pulse','Pulso de escaneo holográfico'],
-  slow:['投影時停','Projection Time-Stop','Tiempo detenido proyectado']},
+  dash:['RGB 撕裂殘影','RGB Tear Afterimage','Estela de desgarro RGB', 'RGB引き裂き残像'],
+  emp:['全息掃描脈衝','Holo Scan Pulse','Pulso de escaneo holográfico', '全息スキャンパルス'],
+  slow:['投影時停','Projection Time-Stop','Tiempo detenido proyectado', '投影時間停止']},
  bloodmoon:{wpn:'crescent',c1:'#ff5d7a',c2:'#ffd166',tint:'255,42,60',dashKind:'petal',empKind:'petal',slowKind:'petal',
-  dash:['血月殘影步','Blood-Moon Afterimage','Estela de luna de sangre'],
-  emp:['血月蝕','Blood Eclipse','Eclipse de sangre'],
-  slow:['月蝕時停','Eclipse Time-Stop','Tiempo de eclipse']},
+  dash:['血月殘影步','Blood-Moon Afterimage','Estela de luna de sangre', '血月残像歩'],
+  emp:['血月蝕','Blood Eclipse','Eclipse de sangre', '血月蝕'],
+  slow:['月蝕時停','Eclipse Time-Stop','Tiempo de eclipse', '月蝕時間停止']},
  nebula:{wpn:'starcore',c1:'#b26bff',c2:'#57ff8a',tint:'178,107,255',dashKind:'star',empKind:'star',slowKind:'star',
-  dash:['星塵躍遷','Stardust Warp','Salto de polvo estelar'],
-  emp:['星雲新星','Nebula Nova','Nova de nebulosa'],
-  slow:['星雲凝滯','Nebula Stasis','Estasis de nebulosa']},
+  dash:['星塵躍遷','Stardust Warp','Salto de polvo estelar', '星塵ワープ'],
+  emp:['星雲新星','Nebula Nova','Nova de nebulosa', '星雲新星'],
+  slow:['星雲凝滯','Nebula Stasis','Estasis de nebulosa', '星雲停滞']},
  mech:{wpn:'siege',c1:'#ff8a00',c2:'#cfd8e3',tint:'255,138,0',dashKind:'flame',empKind:'spark',slowKind:'spark',
-  dash:['推進器噴射','Thruster Jet','Chorro propulsor'],
-  emp:['攻城震波','Siege Shockwave','Onda de choque de asedio'],
-  slow:['液壓超頻','Hydraulic Overclock','Sobrecarga hidráulica']},
+  dash:['推進器噴射','Thruster Jet','Chorro propulsor', 'スラスター噴射'],
+  emp:['攻城震波','Siege Shockwave','Onda de choque de asedio', '攻城震波'],
+  slow:['液壓超頻','Hydraulic Overclock','Sobrecarga hidráulica', '油圧オーバークロック']},
  graffiti:{wpn:'spray',c1:'#ff2e88',c2:'#00f0ff',tint:'255,46,136',dashKind:'orb',empKind:'orb',slowKind:'bubble',
-  dash:['彩漆滑行','Paint Slide','Deslizamiento de pintura'],
-  emp:['漆彈爆發','Paint Bomb','Bomba de pintura'],
-  slow:['街頭慢動作','Street Slow-Mo','Cámara lenta callejera']},
+  dash:['彩漆滑行','Paint Slide','Deslizamiento de pintura', 'ペイントスライド'],
+  emp:['漆彈爆發','Paint Bomb','Bomba de pintura', 'ペイント爆発'],
+  slow:['街頭慢動作','Street Slow-Mo','Cámara lenta callejera', 'ストリート・スローモーション']},
  pharaoh:{wpn:'horus',c1:'#ffd60a',c2:'#00c2a8',tint:'255,214,10',dashKind:'star',empKind:'tick',slowKind:'tick',
-  dash:['金沙遁形','Golden Sand Vanish','Desvanecimiento de arena dorada'],
-  emp:['太陽圓盤','Sun Disc','Disco solar'],
-  slow:['日晷凝時','Sundial Stasis','Estasis de reloj de sol']},
+  dash:['金沙遁形','Golden Sand Vanish','Desvanecimiento de arena dorada', '金砂遁形'],
+  emp:['太陽圓盤','Sun Disc','Disco solar', '太陽円盤'],
+  slow:['日晷凝時','Sundial Stasis','Estasis de reloj de sol', '日時計停滞']},
  dragon:{wpn:'dragonbreath',c1:'#2effa8',c2:'#ff2a3c',tint:'46,255,168',dashKind:'flame',empKind:'flame',slowKind:'flame',
-  dash:['龍鱗疾風','Dragonscale Gale','Vendaval de escamas'],
-  emp:['龍吼震波','Dragon Roar','Rugido de dragón'],
-  slow:['龍息凝時','Dragon-Breath Stasis','Estasis de aliento de dragón']},
+  dash:['龍鱗疾風','Dragonscale Gale','Vendaval de escamas', '龍鱗疾風'],
+  emp:['龍吼震波','Dragon Roar','Rugido de dragón', '龍吼震波'],
+  slow:['龍息凝時','Dragon-Breath Stasis','Estasis de aliento de dragón', '龍息停滞']},
  seraph:{wpn:'feather',c1:'#fff3b0',c2:'#ffd60a',tint:'255,240,200',dashKind:'wing',empKind:'wing',slowKind:'wing',
-  dash:['光羽疾行','Light-Feather Rush','Carrera de plumas de luz'],
-  emp:['聖光新星','Holy Nova','Nova sagrada'],
-  slow:['天堂時停','Heaven Time-Stop','Tiempo detenido celestial']}
+  dash:['光羽疾行','Light-Feather Rush','Carrera de plumas de luz', '光羽疾行'],
+  emp:['聖光新星','Holy Nova','Nova sagrada', '聖光新星'],
+  slow:['天堂時停','Heaven Time-Stop','Tiempo detenido celestial', '天堂時間停止']}
 };
 function sigOf(sk){return (typeof SIG!=='undefined'&&sk&&SIG[sk.id])||null;}
 function curSig(){return sigOf(curSkin);}
-function sigFxName(s,key){return s[key][lang==='en'?1:lang==='es'?2:0];}
+function sigFxName(s,key){return s[key][lang==='en'?1:lang==='es'?2:lang==='ja'?3:0]||s[key][0];}
 function sigNote(sk){var s=sigOf(sk);if(!s)return'';
   return t('sigNote',{wpn:wpnName(s.wpn),dash:sigFxName(s,'dash'),emp:sigFxName(s,'emp'),slow:sigFxName(s,'slow')});}
 /* 裝備專屬皮膚→綁定專屬武器；換回一般皮膚→還原起始武器 */
@@ -1888,6 +1993,8 @@ function fxColor(){
 var meta={coins:0,kills:0,hunterKills:0,wavesCleared:0,bestWave:0,hackHits:0,dashUses:0,slowUses:0,
   skillUses:0,upgrades:0,bestCombo:0,shards:0,pickups:0,bestScore:0,
   missionState:{},ownedWeapons:{},ownedModules:{},ownedSkins:{},ownedFx:{},startWeapon:'rifle'};
+/* 牆壁彈射：每發投射物可連續彈射的硬上限，避免無限彈射與效能問題 */
+var WALL_BOUNCE_CAP=8;
 var SHOP_MODULES=[
  {id:'nano',ic:'NANO',name:'奈米修復核心',price:90,desc:'永久模組：每秒回復 1.2 完整度，每局生效。',
   apply:function(p){p.regen+=1.2;}},
@@ -1911,6 +2018,8 @@ var SHOP_MODULES=[
   apply:function(p){p.slowDur+=1;p.slowCDMax*=.8;p.dashCDMax*=.85;}},
  {id:'piercecore',ic:'PIERCE',name:'穿甲核心',price:240,desc:'永久模組：投射物多穿透 1 名敵軍、彈速 +15%，每局生效。',
   apply:function(p){p.pierce+=1;p.projSpeedMul*=1.15;}},
+ {id:'wallbounce',ic:'BNCE',name:'牆壁彈射核心',price:230,desc:'永久模組：主武器投射物撞牆／戰場邊界可連續彈射 3 次，每局生效（與升級模組疊加，上限 8 次；每次彈射傷害 -8%）。',
+  apply:function(p){p.wallBounce=Math.min(WALL_BOUNCE_CAP,p.wallBounce+3);}},
  {id:'dronecore',ic:'DRN',name:'僚機核心',price:320,desc:'永久模組：每局開場自帶 1 台戰鬥無人機。',
   apply:function(p){p.drones+=1;p.droneRange+=50;p.droneOrbitR+=7;}},
  {id:'orbitalcore',ic:'ORB',name:'軌道刀刃核心',price:320,desc:'永久模組：每局開場自帶 1 片軌道刀刃。',
@@ -2011,7 +2120,7 @@ function newPlayer(){
   var p={x:WORLD.w/2,y:WORLD.h/2,vx:0,vy:0,r:16,hp:100,maxhp:100,speed:238,
     weapon:curSig()?curSig().wpn:((meta.startWeapon==='rifle'||meta.ownedWeapons[meta.startWeapon])?meta.startWeapon:'rifle'),
     wDmgMul:1,wRateMul:1,projSpeedMul:1,rangeMul:1,xpMul:1,xpFrac:0,
-    multishot:1,pierce:0,crit:.08,ricochet:0,explosive:0,
+    multishot:1,pierce:0,crit:.08,ricochet:0,wallBounce:0,explosive:0,
     burn:0,frost:0,chainMod:0,knockMul:1,vamp:0,spin:0,recoil:0,muzzleT:0,
     shield:0,shieldMax:0,shieldDelay:0,
     drones:0,droneT:0,droneRange:470,droneOrbitR:45,
@@ -2184,7 +2293,8 @@ function fireBullets(){
       r:player.weapon==='void'?11:player.weapon==='judgement'||player.weapon==='crescent'?9:player.weapon==='plasma'||player.weapon==='cluster'||player.weapon==='siege'?8:player.weapon==='sawblade'||player.weapon==='starcore'?7:player.weapon==='missile'||player.weapon==='swarm'||player.weapon==='horus'||player.weapon==='dragonbreath'?6:player.weapon==='rail'||player.weapon==='sunlance'||player.weapon==='specter'||player.weapon==='prism'||player.weapon==='spray'||player.weapon==='feather'?5:4,
       life:st.life*rand(.92,1.05),dmg:st.dmg,pierce:st.pierce,hitSet:[],
       kind:player.weapon,color:player.weapon==='spray'?['#ff2e88','#00f0ff','#fcee0a','#57ff8a','#b26bff'][i%5]:w.color,aoe:st.aoe,chain:st.chain,
-      ricochet:player.ricochet+(w.ricochet||0),homing:w.homing,knock:w.knock*player.knockMul,frost:w.frost||0,pull:w.pull||0,
+      ricochet:player.ricochet+(w.ricochet||0),wallBounce:Math.min(WALL_BOUNCE_CAP,player.wallBounce||0),
+      homing:w.homing,knock:w.knock*player.knockMul,frost:w.frost||0,pull:w.pull||0,
       burn:w.burn||0,cluster:w.cluster||0,
       target:player.target,trail:0});
   }
@@ -2282,7 +2392,7 @@ function explodeBullet(b,scale,exclude){
       var ca=ci/b.cluster*TAU+rand(-.25,.25),cs=rand(240,360);
       bullets.push({x:b.x,y:b.y,vx:Math.cos(ca)*cs,vy:Math.sin(ca)*cs,r:5,
         life:rand(.32,.45),dmg:b.dmg*.5,pierce:0,hitSet:b.hitSet.slice(),
-        kind:'clusterlet',color:'#ffb35a',aoe:36,chain:0,ricochet:0,homing:0,
+        kind:'clusterlet',color:'#ffb35a',aoe:36,chain:0,ricochet:0,wallBounce:0,homing:0,
         knock:1.1,frost:0,pull:0,burn:0,cluster:0,target:null,trail:0});
     }
     burst(b.x,b.y,'#ffb35a',12,300,.35,3.6,'spark');
@@ -2584,6 +2694,10 @@ var MAIN_MODS=[
  {id:'crit',ic:'CRT',t:'弱點演算',d:'暴擊率 +12%（暴擊 2 倍傷害）',apply:function(){player.crit+=.12}},
  {id:'velocity',ic:'VEL',t:'加速線圈',d:'彈速 +25%、射程 +20%',apply:function(){player.projSpeedMul*=1.25;player.rangeMul*=1.2}},
  {id:'ricochet',ic:'RICO',t:'跳彈協議',d:'命中後彈向附近另一名敵軍（可疊加次數）',avail:function(){return player.ricochet<3},apply:function(){player.ricochet++}},
+ {id:'wallbounce',ic:'BNCE',t:'牆壁彈射模組',d:'投射物撞牆／戰場邊界連續彈射 +2 次（可疊加，上限 8 次；每次彈射傷害 -8%）',
+  avail:function(){return player.wallBounce<WALL_BOUNCE_CAP},
+  apply:function(){player.wallBounce=Math.min(WALL_BOUNCE_CAP,player.wallBounce+2);
+    floater(player.x,player.y-42,'BNCE ×'+player.wallBounce,'#7df9ff',16);}},
  {id:'explosive',ic:'AOE',t:'爆裂彈頭',d:'命中引發小範圍爆炸，疊加擴大半徑',apply:function(){player.explosive=player.explosive?player.explosive+20:58}},
  {id:'burn',ic:'BURN',t:'燃燒彈',d:'命中點燃敵軍，持續燃燒 3 秒',apply:function(){player.burn+=.55}},
  {id:'frost',ic:'FRST',t:'冷凍彈',d:'命中使敵軍減速 45%，持續 1.6 秒',apply:function(){player.frost+=1}},
@@ -2698,6 +2812,20 @@ function openLevelUp(){
   document.getElementById('levelup').classList.add('on');
   renderUpgradeStage(1);
 }
+/* 橫向矮螢幕：升級頁整頁等比縮小至可視高度內，標題、裝備資訊與三張卡說明完整可見、免捲動 */
+function fitLevelUp(){
+  var ov=document.getElementById('levelup');
+  if(!ov||!ov.classList.contains('on'))return;
+  var card=ov.querySelector('.card');
+  if(!document.documentElement.classList.contains('gw-short')){card.style.transform='';return;}
+  card.style.transform='';
+  var cs=getComputedStyle(ov);
+  var avail=ov.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  var need=Math.max(card.offsetHeight,card.scrollHeight);
+  var s=need>0?Math.min(1,avail/need):1;
+  card.style.transform=s<0.999?'scale('+s.toFixed(4)+')':'';
+}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitLevelUp);
 function renderUpgradeStage(stage){
   var isMain=stage===1;
   document.getElementById('upTitle').textContent=isMain?t('upMainTitle'):t('upAuxTitle');
@@ -2728,6 +2856,7 @@ function renderUpgradeStage(stage){
     };
     grid.appendChild(b);
   });
+  fitLevelUp();
 }
 
 /* ---------- input ---------- */
@@ -3120,7 +3249,7 @@ function encodeSave(){
     os:SKINS.filter(function(s){return s.shop&&meta.ownedSkins[s.id];}).map(function(s){return s.id;}),
     of:FX_STYLES.filter(function(f){return f.shop&&meta.ownedFx[f.id];}).map(function(f){return f.id;}),
     sw:meta.startWeapon,sk:curSkin.id,fx:curFx.id,mp:curMap.id,
-    lg:lang,mu:muted?1:0,dn:dmgNumbers?1:0,mm:musicMode};
+    lg:lang,mu:muted?1:0,dn:dmgNumbers?1:0,mm:musicMode,ft:fontChoice};
   var seg=btoa(JSON.stringify(data)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
   return 'NGP1.'+seg+'.'+crc32(seg);
 }
@@ -3183,7 +3312,9 @@ function applySave(data){
   curFx=(fx&&(!fx.shop||meta.ownedFx[fx.id]))?fx:FX_STYLES[0];
   var mp=MAPS.filter(function(m){return m.id===data.mp;})[0];
   if(mp)curMap=mp;
-  if(data.lg==='zh'||data.lg==='en'||data.lg==='es')lang=data.lg;
+  if(data.lg==='zh'||data.lg==='en'||data.lg==='es'||data.lg==='ja')lang=data.lg;
+  fontChoice=(data.ft==='serif'||data.ft==='round'||data.ft==='mono'||data.ft==='custom')?data.ft:'default';
+  applyFont();
   dmgNumbers=data.dn!==0;
   if((data.mu===1)!==muted)toggleMute();
   if(data.mm==='auto'||TRACKS.some(function(tr){return tr.id===data.mm;}))setMusicMode(data.mm);
@@ -3274,6 +3405,7 @@ function renderSettings(){
     });
   }
   updateNowPlaying();
+  renderFontUI();
   var mb=$('setMuteBtn'),db=$('setDmgBtn');
   if(mb){mb.textContent=muted?t('off'):t('on');mb.classList.toggle('sel',!muted);}
   if(db){db.textContent=dmgNumbers?t('on'):t('off');db.classList.toggle('sel',dmgNumbers);}
@@ -3312,6 +3444,111 @@ function openMeta(name,tab){
   $(name+'Menu').classList.add('on');
   SFX.ui();
 }
+
+/* ---------- 字型設定 UI／匯入／NeonFontStore 持久化 ---------- */
+var FONT_EXTS={ttf:1,otf:1,woff:1,woff2:1};
+var FONT_MIME={ttf:'font/ttf',otf:'font/otf',woff:'font/woff',woff2:'font/woff2'};
+var FONT_MAX_BYTES=20*1024*1024;
+function fontStore(){return (typeof window!=='undefined'&&window.NeonFontStore)||null;}
+function fontStatus(msg,isErr){
+  var el=$('fontStatus');if(!el)return;
+  el.textContent=msg||'';el.classList.toggle('err',!!isErr);
+}
+function renderFontUI(){
+  var box=$('fontBtns');if(!box)return;
+  box.innerHTML='';
+  var opts=[['default','fontDefault'],['serif','fontSerif'],['round','fontRound'],['mono','fontMono']];
+  if(customFontFace)opts.push(['custom',null]);
+  opts.forEach(function(o){
+    var b=document.createElement('button');
+    b.className='lang-btn'+(fontChoice===o[0]?' sel':'');
+    b.setAttribute('aria-pressed',fontChoice===o[0]?'true':'false');
+    b.textContent=o[1]?t(o[1]):customFontName;
+    b.style.fontFamily=FONT_STACKS[o[0]];
+    b.onclick=function(){audio();fontChoice=o[0];applyFont();renderSettings();SFX.select();};
+    box.appendChild(b);
+  });
+  var desc=$('fontImportDesc');
+  if(desc)desc.textContent=t('fontImportD')+' '+(fontStore()?t('fontStoredHint'):t('fontSessionOnly'));
+  var rm=$('fontRemoveBtn');
+  if(rm)rm.style.display=customFontFace?'':'none';
+  if(customFontFace&&!$('fontStatus').classList.contains('err'))
+    fontStatus(t('fontCurrent',{name:customFontName}),false);
+}
+function setCustomFont(face,name,url){
+  if(customFontFace){try{document.fonts.delete(customFontFace);}catch(e){}}
+  if(customFontURL&&customFontURL!==url){try{URL.revokeObjectURL(customFontURL);}catch(e){}}
+  customFontFace=face;customFontName=name;customFontURL=url||'';
+  document.fonts.add(face);
+}
+function loadCustomFont(source,name,url){
+  var face=new FontFace('NeonCustomFont',source);
+  return face.load().then(function(loaded){
+    setCustomFont(loaded,name,url);
+    return loaded;
+  });
+}
+function bufferToBase64(buf){
+  var bytes=new Uint8Array(buf),out='',CH=0x8000;
+  for(var i=0;i<bytes.length;i+=CH)
+    out+=String.fromCharCode.apply(null,bytes.subarray(i,i+CH));
+  return btoa(out);
+}
+function importFontFile(file){
+  if(!file)return;
+  var m=/\.([A-Za-z0-9]+)$/.exec(file.name||'');
+  var ext=m?m[1].toLowerCase():'';
+  if(!FONT_EXTS[ext]){fontStatus(t('fontErrType'),true);toast(t('fontErrType'));SFX.ui();return;}
+  if(file.size>FONT_MAX_BYTES){fontStatus(t('fontErrSize'),true);toast(t('fontErrSize'));SFX.ui();return;}
+  var name=file.name.replace(/\.[^.]+$/,'')||file.name;
+  var url=URL.createObjectURL(file);
+  loadCustomFont('url('+url+')',name,url).then(function(){
+    fontChoice='custom';applyFont();renderSettings();
+    toast(t('toastFontImported',{name:name}));SFX.pickup();
+    var store=fontStore();
+    if(store&&store.save){
+      file.arrayBuffer().then(function(buf){
+        return store.save(name,bufferToBase64(buf),ext);
+      }).catch(function(){});
+    }
+  }).catch(function(){
+    try{URL.revokeObjectURL(url);}catch(e){}
+    fontStatus(t('fontErrLoad'),true);toast(t('fontErrLoad'));SFX.ui();
+  });
+}
+function removeCustomFont(){
+  if(customFontFace){try{document.fonts.delete(customFontFace);}catch(e){}}
+  if(customFontURL){try{URL.revokeObjectURL(customFontURL);}catch(e){}}
+  customFontFace=null;customFontName='';customFontURL='';
+  if(fontChoice==='custom')fontChoice='default';
+  applyFont();fontStatus('',false);renderSettings();
+  toast(t('toastFontRemoved'));SFX.ui();
+  var store=fontStore();
+  if(store&&store.remove){try{var r=store.remove();if(r&&r.catch)r.catch(function(){});}catch(e){}}
+}
+function wireFontUI(){
+  var btn=$('fontImportBtn'),input=$('fontFile'),rm=$('fontRemoveBtn');
+  if(btn&&input)btn.addEventListener('click',function(){audio();input.click();});
+  if(input)input.addEventListener('change',function(){
+    var f=input.files&&input.files[0];input.value='';importFontFile(f);
+  });
+  if(rm)rm.addEventListener('click',function(){audio();removeCustomFont();});
+  /* Windows/Android 殼：啟動時自動載入本機保存的匯入字型 */
+  var store=fontStore();
+  if(store&&store.load){
+    try{
+      Promise.resolve(store.load()).then(function(data){
+        if(!data||!data.base64||!FONT_EXTS[String(data.ext||'').toLowerCase()])return;
+        var ext=String(data.ext).toLowerCase();
+        var src='url(data:'+FONT_MIME[ext]+';base64,'+data.base64+')';
+        return loadCustomFont(src,data.name||'Custom Font','').then(function(){
+          if(fontChoice==='custom')applyFont();
+          renderSettings();
+        });
+      }).catch(function(){});
+    }catch(e){}
+  }
+}
 function wireMetaUI(){
   document.querySelectorAll('[data-open]').forEach(function(b){
     b.addEventListener('click',function(){openMeta(b.getAttribute('data-open'));});
@@ -3343,6 +3580,8 @@ function wireMetaUI(){
   });
 }
 wireMetaUI();
+wireFontUI();
+applyFont();
 applyLang();
 updateCoinUI();
 
@@ -3417,6 +3656,46 @@ function pointInObstacle(x,y){
   for(var i=0;i<obstacles.length;i++){var b=obstacles[i];
     if(x>b.x&&x<b.x+b.w&&y>b.y&&y<b.y+b.h)return true;}
   return false;
+}
+/* 牆壁彈射模組：投射物撞上掩體牆面或戰場邊界時依入射面反射，可連續彈射，
+   直到次數用完（上限 WALL_BOUNCE_CAP）。每次彈射傷害 -8%、彈速 -2%，
+   並把存活時間至少補到 0.5 秒，讓子彈飛得到下一面牆、完成多次連續彈射；
+   次數有限，所以總存活時間與效能都有界。回傳 true 表示已彈射（不消失）。 */
+function wallBounceBullet(b,px,py){
+  if(!(b.wallBounce>0))return false;
+  var hit=false,pad=Math.max(2,(b.r||4)*.6);
+  if(b.x<12&&b.vx<0){b.x=12;b.vx=-b.vx;hit=true;}
+  else if(b.x>WORLD.w-12&&b.vx>0){b.x=WORLD.w-12;b.vx=-b.vx;hit=true;}
+  if(b.y<12&&b.vy<0){b.y=12;b.vy=-b.vy;hit=true;}
+  else if(b.y>WORLD.h-12&&b.vy>0){b.y=WORLD.h-12;b.vy=-b.vy;hit=true;}
+  if(!hit)for(var i=0;i<obstacles.length;i++){
+    var o=obstacles[i];
+    if(!(b.x>o.x&&b.x<o.x+o.w&&b.y>o.y&&b.y<o.y+o.h))continue;
+    /* 以入射時間判定撞上哪一面（角落斜入也正確）；上一幀已在牆內則由最近面退出 */
+    var tx=(px<=o.x&&b.vx>0)?(o.x-px)/(b.x-px):(px>=o.x+o.w&&b.vx<0)?(o.x+o.w-px)/(b.x-px):-Infinity;
+    var ty=(py<=o.y&&b.vy>0)?(o.y-py)/(b.y-py):(py>=o.y+o.h&&b.vy<0)?(o.y+o.h-py)/(b.y-py):-Infinity;
+    if(tx===-Infinity&&ty===-Infinity){
+      var dl=b.x-o.x,dr=o.x+o.w-b.x,dtp=b.y-o.y,db=o.y+o.h-b.y;
+      var m=Math.min(dl,dr,dtp,db);
+      if(m===dl){b.x=o.x-pad;if(b.vx>0)b.vx=-b.vx;}
+      else if(m===dr){b.x=o.x+o.w+pad;if(b.vx<0)b.vx=-b.vx;}
+      else if(m===dtp){b.y=o.y-pad;if(b.vy>0)b.vy=-b.vy;}
+      else{b.y=o.y+o.h+pad;if(b.vy<0)b.vy=-b.vy;}
+    }else if(tx>ty){
+      if(b.vx>0){b.x=o.x-pad;b.vx=-b.vx;}else{b.x=o.x+o.w+pad;b.vx=-b.vx;}
+    }else{
+      if(b.vy>0){b.y=o.y-pad;b.vy=-b.vy;}else{b.y=o.y+o.h+pad;b.vy=-b.vy;}
+    }
+    hit=true;break;
+  }
+  if(!hit)return false;
+  b.wallBounce--;
+  b.vx*=.98;b.vy*=.98;
+  b.dmg*=.92;
+  if(b.life<.5)b.life=.5;
+  burst(b.x,b.y,b.color,5,190,.22,2.8,'spark',Math.atan2(b.vy,b.vx));
+  SFX.ricochet(b.x,b.y);
+  return true;
 }
 function hasLineOfSight(ax,ay,bx,by){
   var d=Math.hypot(bx-ax,by-ay),steps=Math.max(1,Math.floor(d/26));
@@ -3548,7 +3827,7 @@ function update(dt){
             var dang=angTo(dxp,dyp,dtgt.x+dtgt.vx*dLead,dtgt.y+dtgt.vy*dLead);
             bullets.push({x:dxp,y:dyp,vx:Math.cos(dang)*720,vy:Math.sin(dang)*720,r:3.5,
               life:(player.droneRange+player.droneOrbitR+60)/720,dmg:7*player.wDmgMul,pierce:0,hitSet:[],kind:'drone',color:'#00f0ff',
-              aoe:0,chain:0,ricochet:0,homing:0,knock:.4,target:dtgt,trail:0});
+              aoe:0,chain:0,ricochet:0,wallBounce:0,homing:0,knock:.4,target:dtgt,trail:0});
           }
           tone({f0:1568,f1:880,dur:.07,type:'square',vol:.018,filter:3600});
         }else player.droneT=.18;
@@ -3674,7 +3953,8 @@ function update(dt){
         b.vx=Math.cos(na)*bsp;b.vy=Math.sin(na)*bsp;
       }
     }
-    b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
+    var bpx=b.x,bpy=b.y;
+    b.x+=b.vx*dt;b.y+=b.vy*dt;
     b.trail-=dt;
     if(b.trail<=0){
       if(perfTier>0&&Math.random()<(perfTier===2?.55:.3)){b.trail=.028;}
@@ -3718,11 +3998,13 @@ function update(dt){
       else if(b.kind==='feather'){b.trail=.026;
         addParticle({x:b.x+rand(-5,5),y:b.y+rand(-5,5),vx:rand(-30,30),vy:rand(-44,-10),life:.5,max:.5,color:Math.random()<.6?'#ffffff':'#ffd60a',size:rand(3.6,5.6),kind:'wing',rot:rand(0,TAU),vr:rand(-3,3)});}
     }
-    if(b.life>0&&pointInObstacle(b.x,b.y)){
+    /* 牆壁彈射優先於撞牆消失／爆炸：次數未用完就反射續飛，可連續彈射 */
+    if(b.life>0&&!wallBounceBullet(b,bpx,bpy)&&pointInObstacle(b.x,b.y)){
       b.life=0;
       if(b.aoe>0){b.exploded=true;explodeBullet(b,.8,null);}
       else{burst(b.x,b.y,b.color,5,180,.25,3,'spark',Math.atan2(-b.vy,-b.vx));SFX.ricochet(b.x,b.y);}
     }
+    b.life-=dt;
     if(b.life>0)for(var i=0;i<enemies.length;i++){
       var e=enemies[i];
       if(e.dead||e.decor||b.hitSet.indexOf(e)>=0)continue;
@@ -4018,7 +4300,7 @@ function drawBackground(t){
   ctx.drawImage(bgCanvas,-cam.x+shx,-cam.y+shy);
   ctx.save();ctx.translate(-cam.x+shx,-cam.y+shy);
   var signs=curMap.signs;
-  ctx.font='700 14px Rajdhani,sans-serif';ctx.textAlign='center';
+  ctx.font=canvasFont(700,14,'Rajdhani,sans-serif');ctx.textAlign='center';
   obstacles.forEach(function(b,bi){
     if(!inView(b.x+b.w/2,b.y+21,150))return;
     var fl=(Math.sin(t*23+bi*7.3)>.965||Math.sin(t*3.1+bi*2)>.995)?.25:1;
@@ -4554,8 +4836,8 @@ function drawEnemy(e,t){
   /* stun glitch + hp bar */
   if(e.stun>0&&!e.decor){
     ctx.save();ctx.translate(e.x,e.y-e.r-16);
-    ctx.fillStyle='#00f0ff';ctx.font='900 13px Rajdhani,sans-serif';ctx.textAlign='center';
-    ctx.fillText('⌁ HACKED ⌁',rand(-1.5,1.5),0);ctx.restore();
+    ctx.fillStyle='#00f0ff';ctx.font=canvasFont(900,13,'Rajdhani,sans-serif');ctx.textAlign='center';
+    ctx.fillText(t('hackedLabel'),rand(-1.5,1.5),0);ctx.restore();
   }
   if(!e.decor&&e.hp<e.maxhp){
     var w=Math.max(34,e.r*2);
@@ -4580,7 +4862,7 @@ function draw(t){
     ctx.beginPath();ctx.arc(0,0,14,0,TAU);ctx.fill();ctx.stroke();
     ctx.shadowColor=col;ctx.shadowBlur=sb(14);ctx.fillStyle=col;
     if(p.kind==='repair'){ctx.fillRect(-2.5,-8,5,16);ctx.fillRect(-8,-2.5,16,5);}
-    else{ctx.font='900 15px Orbitron,sans-serif';ctx.textAlign='center';ctx.fillText('»',0,5);}
+    else{ctx.font=canvasFont(900,15,'Orbitron,sans-serif');ctx.textAlign='center';ctx.fillText('»',0,5);}
     ctx.restore();
   });
   /* shards */
@@ -4955,7 +5237,7 @@ function draw(t){
     var fScale=fAge<.18?(.6+fAge/.18*.55):(1.15-Math.min(.15,(fAge-.18)*.3));
     ctx.save();ctx.globalAlpha=clamp(f.life/.55,0,1);
     ctx.translate(f.x,f.y);ctx.scale(fScale,fScale);
-    ctx.font='900 '+f.size+'px "Noto Sans TC",sans-serif';ctx.textAlign='center';
+    ctx.font=canvasFont(900,f.size,'"Noto Sans TC",sans-serif');ctx.textAlign='center';
     ctx.strokeStyle='rgba(0,0,0,.75)';ctx.lineWidth=3.5;
     ctx.strokeText(f.text,0,0);ctx.fillStyle=f.color;ctx.fillText(f.text,0,0);
     ctx.restore();

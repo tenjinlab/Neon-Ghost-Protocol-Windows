@@ -4,6 +4,12 @@
 
 const { contextBridge, ipcRenderer } = require('electron');
 
+contextBridge.exposeInMainWorld('NeonFontStore', {
+  save: (name, base64, ext) => ipcRenderer.invoke('custom-font:save', { name, base64, ext }),
+  load: () => ipcRenderer.invoke('custom-font:load'),
+  remove: () => ipcRenderer.invoke('custom-font:remove')
+});
+
 contextBridge.exposeInMainWorld('desktopSave', {
   load: () => ipcRenderer.invoke('desktop-save:load'),
   store: (code) => ipcRenderer.invoke('desktop-save:store', code),
