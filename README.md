@@ -36,7 +36,7 @@
 
 ## Windows 安裝
 
-1. 至 [Releases 頁面](https://github.com/tenjinlab/Cyberpunk-Game-Android-/releases) 下載 `Neon-Ghost-Protocol-Setup-1.1.0.exe`。
+1. 至 [Releases 頁面](https://github.com/tenjinlab/Neon-Ghost-Protocol-Windows/releases) 下載 `Neon-Ghost-Protocol-Setup-1.1.0.exe`。
 2. 執行安裝程式（輔助式安裝）：可自行選擇安裝位置、僅目前使用者（免管理員權限，預設）或所有使用者，並可勾選建立桌面與開始選單捷徑。
 3. 存檔與效能設定固定放在 userData（見下方「存檔」），不隨安裝位置變動；換安裝位置或解除安裝都不會清掉存檔。
 4. 首次執行若 Windows SmartScreen 跳出警告（安裝檔未做程式碼簽章），點「其他資訊」→「仍要執行」。
