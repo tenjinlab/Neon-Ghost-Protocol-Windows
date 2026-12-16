@@ -1,3 +1,7 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 Tenjin (tenjinlab)
+// Neon Ghost Protocol — licensed under GNU GPL v3.0; see LICENSE and NOTICE.
+
 const { app, BrowserWindow, ipcMain, Menu, shell } = require('electron');
 const fs = require('fs');
 const path = require('path');

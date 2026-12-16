@@ -98,4 +98,6 @@ npm run dist:win   # 建置 Windows NSIS 安裝檔（輸出至 dist/）
 
 ## 授權
 
-本專案採用 GNU General Public License v3.0（GPL-3.0）授權，完整條文見 [LICENSE](LICENSE)。你可以自由使用、修改與散布本程式；但若你散布修改版或衍生作品，必須同樣以 GPL-3.0 開源並提供完整原始碼，不得改為閉源授權。
+Copyright (C) 2026 Tenjin (tenjinlab)
+
+本專案採用 GNU General Public License v3.0（GPL-3.0）授權，完整條文見 [LICENSE](LICENSE)，著作權聲明見 [NOTICE](NOTICE)。你可以自由使用、修改與散布本程式（含販售）；但若你散布修改版或衍生作品，必須保留著作權與授權聲明、同樣以 GPL-3.0 開源並提供完整對應原始碼，不得改為閉源授權。

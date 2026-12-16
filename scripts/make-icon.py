@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Tenjin (tenjinlab)
+# Neon Ghost Protocol — licensed under GNU GPL v3.0; see LICENSE and NOTICE.
 """Generate build/icon.ico (neon diamond) with Pillow."""
 import os
 from PIL import Image, ImageDraw

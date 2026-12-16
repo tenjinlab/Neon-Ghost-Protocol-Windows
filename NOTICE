@@ -1,0 +1,50 @@
+霓虹幽靈協議 Neon Ghost Protocol
+Copyright (C) 2026 Tenjin (tenjinlab)
+
+本程式《霓虹幽靈協議》（Neon Ghost Protocol）為自由軟體，著作權歸
+Tenjin (tenjinlab) 所有，依 GNU General Public License 第 3 版
+（GPL-3.0）授權，完整條文見 LICENSE 檔。
+
+散布本程式（含販售）或其修改版、衍生作品時，你必須：
+1. 提供完整對應原始碼（corresponding source）；
+2. 保留所有著作權聲明與授權聲明；
+3. 將衍生作品整體以 GPL-3.0 授權，不得改為閉源或附加額外限制。
+
+本程式不附任何擔保；在適用法律允許範圍內，著作權人不對使用本程式
+所生之任何損害負責。詳見 GPL-3.0 第 15、16 條。
+
+第三方元件（例如 Electron、electron-builder 及其相依套件）依其各自
+授權條款（例如 MIT License）授權，不在本聲明範圍內，其著作權歸
+各自權利人所有。
+
+本授權不授予任何商標權；《霓虹幽靈協議》與 Neon Ghost Protocol
+名稱及標誌未經著作權人同意不得用於為衍生作品背書或宣傳。
+
+----------------------------------------------------------------------
+
+Neon Ghost Protocol
+Copyright (C) 2026 Tenjin (tenjinlab)
+
+This program, Neon Ghost Protocol, is free software. Copyright is held
+by Tenjin (tenjinlab). It is licensed under the GNU General Public
+License, version 3 (GPL-3.0); see the LICENSE file for the full text.
+
+If you distribute this program (including selling it), a modified
+version, or a derivative work, you must:
+1. Provide the complete corresponding source code;
+2. Preserve all copyright notices and license notices;
+3. License the derivative work as a whole under GPL-3.0, without
+   making it proprietary or imposing additional restrictions.
+
+This program is distributed WITHOUT ANY WARRANTY, to the extent
+permitted by applicable law. See sections 15 and 16 of GPL-3.0.
+
+Third-party components (such as Electron, electron-builder, and their
+dependencies) are licensed under their own terms (for example, the MIT
+License), are not covered by this notice, and remain the property of
+their respective copyright holders.
+
+No trademark rights are granted by this license. The names
+"霓虹幽靈協議" and "Neon Ghost Protocol" and associated logos may not
+be used to endorse or promote derivative works without the copyright
+holder's permission.
