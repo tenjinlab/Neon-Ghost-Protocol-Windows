@@ -85,7 +85,7 @@
   #abilities.on{display:flex}
   .ab{position:relative;width:64px;height:64px;border-radius:50%;border:2px solid rgba(0,240,255,.55);background:rgba(4,14,20,.72);color:#dffaff;display:grid;place-items:center;text-align:center;overflow:hidden;backdrop-filter:blur(3px);touch-action:manipulation;user-select:none;-webkit-user-select:none}
   .ab .ic{font-size:21px;line-height:1;font-family:"Orbitron",sans-serif;font-weight:900}
-  .ab .nm{font-size:10px;font-weight:900;letter-spacing:.04em;margin-top:2px;white-space:nowrap}
+  .ab .nm{font-size:9px;font-weight:900;letter-spacing:0;margin-top:2px;max-width:56px;line-height:1.15;white-space:normal;word-break:break-all}
   .ab .cd{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.62);height:0%}
   .ab.ready{box-shadow:0 0 16px rgba(0,240,255,.45)}
   .ab.justReady{animation:readyPulse .55s ease-out 2}
@@ -640,7 +640,7 @@
 "use strict";
 var cv=document.getElementById('game'),ctx=cv.getContext('2d');
 var radar=document.getElementById('radar'),rctx=radar.getContext('2d');
-var W=0,H=0,DPR=1,portraitMode=false;
+var W=0,H=0,DPR=1,portraitMode=false,renderScale=1; /* v1.1.1 破圖修復：每幀重置 transform 用 */
 /* ---------- 效能硬化：自適應畫質 + 硬上限 + DOM 合併 ----------
    perfTier 0=完整畫質 1=中度降載 2=強力降載。僅在遊玩中持續掉幀時自動降階
    （降 DPR 上限、粒子/浮字預算、雨幕與霧），幀率穩定回復後再逐階升回；
@@ -697,12 +697,17 @@ function resize(){
   de.classList.toggle('gw-narrow',W<=640);
   de.classList.toggle('gw-short',H<=520);
   if(typeof fitLevelUp==='function')fitLevelUp();
-  cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);
+  renderScale=DPR;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);ctx.setTransform(renderScale,0,0,renderScale,0,0);bgDirty=true;
 }
 function touchLocal(t){
   return portraitMode?{x:t.clientY,y:window.innerWidth-t.clientX}:{x:t.clientX,y:t.clientY};
 }
-window.addEventListener('resize',resize);resize();
+var resizeQueued=false;
+function queueResize(){if(resizeQueued)return;resizeQueued=true;requestAnimationFrame(function(){resizeQueued=false;resize();});}
+window.addEventListener('resize',queueResize);
+window.addEventListener('orientationchange',queueResize);
+if(window.visualViewport)window.visualViewport.addEventListener('resize',queueResize);
+resize();
 
 var WORLD={w:1700,h:1150};
 var TAU=Math.PI*2;
@@ -4297,7 +4302,16 @@ function drawBackground(t){
   ctx.fillStyle='#05080d';ctx.fillRect(0,0,W,H);
   if(bgDirty||!bgCanvas)renderBackground();
   var shx=cam.shake?rand(-cam.shake,cam.shake):0,shy=cam.shake?rand(-cam.shake,cam.shake):0;
-  ctx.drawImage(bgCanvas,-cam.x+shx,-cam.y+shy);
+  /* v1.1.1 破圖修復：背景裁切繪製，避免整張大圖負偏移在行動 WebView GPU 合成錯位 */
+  (function(){
+    var vx=cam.x-shx,vy=cam.y-shy;
+    var sx=Math.max(0,vx),sy=Math.max(0,vy);
+    var ex=Math.min(WORLD.w,vx+W),ey=Math.min(WORLD.h,vy+H);
+    if(ex>sx&&ey>sy){
+      var dx=Math.round(sx-vx),dy=Math.round(sy-vy);
+      ctx.drawImage(bgCanvas,sx,sy,ex-sx,ey-sy,dx,dy,Math.round(ex-sx),Math.round(ey-sy));
+    }
+  })();
   ctx.save();ctx.translate(-cam.x+shx,-cam.y+shy);
   var signs=curMap.signs;
   ctx.font=canvasFont(700,14,'Rajdhani,sans-serif');ctx.textAlign='center';
@@ -4847,6 +4861,9 @@ function drawEnemy(e,t){
   }
 }
 function draw(t){
+  /* v1.1.1 破圖修復：每幀強制重置 transform 與繪製狀態，杜絕殘留累積 */
+  ctx.setTransform(renderScale,0,0,renderScale,0,0);
+  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.shadowBlur=0;ctx.setLineDash([]);
   drawBackground(t);
   ctx.save();
   var shx=cam.shake?rand(-cam.shake,cam.shake):0,shy=cam.shake?rand(-cam.shake,cam.shake):0;
